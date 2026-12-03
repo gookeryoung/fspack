@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- 文档站新增新用户学习路径：`docs/user/getting-started.md`（从零到安装包的分步教程，含环境自检、三种起点、预期输出与失败自查）、`docs/user/concepts.md`（术语表、`dist/` 目录结构、零配置边界）、`docs/user/troubleshooting.md`（按症状索引的排障手册，覆盖环境/入口/依赖下载/运行/体积启动/离线六类）
 - 新增 `tests/unit/core/test_docstring_rst.py`：用 docutils 扫描 `src/fspack` 全部 docstring，快速捕获会让 docs job 的 `-W` 失败的行内标记错误（本地 `make go` 即可反馈，不必等 CI）；`test` extra 相应增加 `docutils` 依赖
 - 新增 AI 开发契约 `AGENTS.md`（S/L/F 分级、内环、H1..H12 红线）与四角色操作卡 `.agents/skills/{spec-writer,implementer,gate-runner,release-manager}/SKILL.md`、需求卡片模板；规则只维护在 `AGENTS.md`，不另设流程副本
 - `Makefile` 新增快反馈命令：`preflight`（版本 + lockfile + 工作区）、`check-fast`（F0）、`go`（F1）、`pre-push`（F2）、`retest`（只重跑失败）、`dist-check`；覆盖率阈值移除重复定义，只读 `pyproject.toml`
@@ -17,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI 新增 `changes` 变更域判定、`package`（twine + 产物内容）与 `docs` 构建 job；覆盖率只在 ubuntu + Python 3.12 单点判定，其余矩阵格跑功能测试；e2e / macOS 原生构建只在源码、依赖或构建配置变化时触发
 
 ### Changed
+- 文档站首页与导航按「开始使用 / 专题任务 / 参考 / 开发与贡献」重组：`dev/*` 从用户指南组移出，首页改为按角色分流（第一次用 / 查功能 / 改 fspack）；CLI 与配置参考新增「我该用哪个命令」「按图索骥」决策表，`fsp b` 选项拆为「常用 / 进阶」两组（未删任何选项）；各用户页首段补「谁该看 / 读完你能 / 前置」；明确文档语言策略为中文单语（英文入口为 `README.md`，整站英文化另行排期），写入 `docs/index.rst` 与 `CONTRIBUTING.md`
 - CI 与 Release 在 GitHub runner 上统一用 `UV_DEFAULT_INDEX` 覆盖回 PyPI 官方源，避免 `pyproject.toml` 的国内镜像在海外 runner 超时；测试 job 增加 `-n 4 --dist loadfile` 并行
 - Release 的 PyPI job 在构建前校验 tag 与包版本一致，避免 tag 与产物版本漂移
 - `.pre-commit-config.yaml` 增加 `check-toml` / `check-yaml` / `check-added-large-files` 钩子；README / CONTRIBUTING / 文档站的开发命令统一改为 `make` 快反馈入口

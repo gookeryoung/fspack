@@ -231,6 +231,9 @@ Architecture and module index: [Architecture Docs](docs/dev/architecture.rst).
 
 ## 📚 Documentation
 
+- [Getting Started](docs/user/getting-started.md) — Zero to installer in 15 minutes (start here)
+- [Concepts](docs/user/concepts.md) — Glossary and `dist/` layout
+- [Troubleshooting](docs/user/troubleshooting.md) — Symptom-first diagnostics
 - [CLI Reference](docs/user/cli.md) — All commands and options
 - [Configuration Guide](docs/user/configuration.md) — `[tool.fspack]` options
 - [Offline Packaging](docs/user/offline.md) — Air-gapped / intranet CI solutions

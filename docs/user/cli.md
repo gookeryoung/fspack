@@ -1,5 +1,27 @@
 # CLI 参考
 
+**谁该看**：已经知道要做什么、只差精确命令与选项的人。第一次用请先走 [从零到安装包](getting-started.md)。
+**读完你能**：查到任意命令的任意选项、输出契约与退出码语义。
+
+每条命令都有一个字母别名，日常用别名即可：`b`=build、`r`=run、`p`=package、`c`=clean、`i`=init、`d`=doctor、`m`=manifest。
+
+## 我该用哪个命令
+
+| 我想… | 用 | 备注 |
+|--------|----|------|
+| 把项目打成可执行文件 | `fsp b` | 最常用；先 `fsp b --dry-run` 看计划 |
+| 从零建一个能打包的项目 | `fsp init` | 18 个模板，`fsp i --list` 查看 |
+| 确认环境能不能打包 | `fsp doctor` | 缺编译器/NSIS 会给出安装命令 |
+| 验证刚打出来的程序 | `fsp run` | 跑不起来加 `--debug` |
+| 生成安装包 | `fsp package` | Windows NSIS / Linux deb+tar.gz / macOS pkg+dmg |
+| 清空 `dist/` 重来 | `fsp clean` | — |
+| 把打包接进 CI | `fsp b --frozen` + `fsp verify` | 锁文件校验 + 产物架构校验 |
+| 排查磁盘上的缓存问题 | `fsp cache status` | 损坏文件扫描期自动删除 |
+| 对比两次构建的产物差异 | `fsp manifest diff` | `--exit-code` 可做 CI 门禁 |
+| 出问题不知道从哪下手 | [故障排查](troubleshooting.md) | 按症状索引 |
+
+本页结构：全局选项 → 命令速查 → 逐命令详解（每个命令先给「常用选项」，再给完整选项表）。
+
 ## 全局选项
 
 | 选项 | 说明 |
@@ -75,14 +97,30 @@ fsp b [project] [--mirror <name>] [--py-version <ver>] [--target <platform>]
               [--profile]
 ```
 
+### 常用选项
+
+日常够用的就是这几项，其余选项按需再查下文。
+
 | 选项 | 说明 |
 |------|------|
 | `project` | 项目目录，默认当前目录 |
 | `--mirror` | 镜像源（aliyun/huawei/tsinghua），默认 aliyun |
+| `--icon` | exe 图标（.ico/.png/.jpg），覆盖配置与自动搜索 |
+| `--extra` | 启用 `[project.optional-dependencies]` 分组（可重复，覆盖 `[tool.fspack] extras`） |
+| `-R`/`--recursive` | 递归扫描子项目依次构建 |
+| `--dry-run` | 仅预览打包计划，不执行实际构建（不下载/不编译/不复制） |
+| `--nuitka` | 启用 Nuitka 本机编译（提速 30-50%） |
+| `--log-file` | 将构建日志写入文件（UTF-8 追加，含时间戳/级别/异常栈） |
+
+`--dry-run` 输出打包计划表格（项目信息/依赖分析/构建选项），便于打包前确认配置正确，避免无效构建。
+
+### 进阶选项
+
+| 选项 | 说明 |
+|------|------|
 | `--py-version` | Python 版本，默认 3.11.9（Windows）/ 3.11.15（Linux/macOS）；Windows 支持 3.8–3.14，Linux/macOS 仅 3.10–3.14（3.8/3.9 无上游运行时资产）。显式指定时只构建该版本并忽略 `[tool.fspack] python-versions`；未指定时按该配置逐版本构建到 `dist/py<版本>/` （见配置文档「多版本打包」） |
 | `--target` | 目标平台（windows/linux/macos），默认当前平台；macOS 目标仅支持 macOS 构建机 |
 | `--keep-module` | 显式保留子模块（如 `PySide2.QtGui`），可重复 |
-| `--icon` | exe 图标（.ico/.png/.jpg），覆盖配置与自动搜索 |
 | `--no-stdlib-trim` | 关闭标准库精简 |
 | `--no-stdlib-zip` | 关闭 Linux/macOS 标准库 zip 化（默认打包为 `lib/pythonXY[t].zip`，省去 stdlib 目录 stat 遍历，冷启动提速 30-80ms） |
 | `--slim-stdlib <default\|aggressive>` | Windows embed 标准库 zip 重写档位：`default` 保守（仅删纯文档数据）/ `aggressive` 激进（再删 xml/email/http/unittest/asyncio 等，剥离后 import 即失败）；覆盖 `[tool.fspack] slim-stdlib` |
@@ -91,22 +129,15 @@ fsp b [project] [--mirror <name>] [--py-version <ver>] [--target <platform>]
 | `--pyc-strip` | 剥离 `.py` 仅留 `.pyc` （减小体积） |
 | `--pyc-optimize` | 字节码优化级别：0/1/2（默认 2，体积减 5-15%） |
 | `--no-site` | 禁用 site.py（节省 ~20-30ms 启动） |
-| `--nuitka` | 启用 Nuitka 本机编译（提速 30-50%） |
 | `--compiler <auto\|msvc\|mingw>` | Windows Nuitka 编译器选择：`auto` （默认，MSVC > winlibs > zig）/ `msvc` （缺失 MSVC 时 fail-fast）/ `mingw` （强制 winlibs gcc）；仅 Windows + `--nuitka` 生效，覆盖配置 `compiler` |
-| `--extra` | 启用 `[project.optional-dependencies]` 分组（可重复，覆盖 `[tool.fspack] extras`） |
-| `-R`/`--recursive` | 递归扫描子项目依次构建 |
-| `--dry-run` | 仅预览打包计划，不执行实际构建（不下载/不编译/不复制） |
 | `--require-hashes` | 强制依赖哈希校验：用 `uv pip compile --generate-hashes` 生成哈希后下载；uv 不可用时**直接报错** （不再静默降级），离线场景改用 `--lock`/`--frozen` |
 | `--lock` | 构建成功后写出项目根目录 `requirements.lock` （`name==version --hash=sha256:...`，按名称排序、无时间戳；同输入跨日结果一致），供提交与 CI 复用 |
 | `--frozen` | 按 `requirements.lock` 校验本次下载结果：依赖集合必须完全一致，每个 wheel 的 sha256 必须命中锁文件；锁缺失/依赖缺失/哈希不符时构建失败（此时不复用 site-packages，保证每次都校验） |
 | `--no-size-report` | 关闭构建结束后的体积报告 |
-| `--log-file` | 将构建日志写入文件（UTF-8 追加，含时间戳/级别/异常栈） |
 | `--log-format` | 日志文件格式：`text` （默认）/`json` （结构化，便于采集） |
 | `--profile` | 启用耗时分析报告（wall/CPU/内存峰值 + 各阶段占比） |
 | `--lazy-import <modules>` | 延迟导入的顶层模块名（逗号分隔，如 `--lazy-import numpy,pandas`）：首个属性访问时才执行 `__init__.py`；C 扩展无法延迟；覆盖配置 `lazy_imports` |
 | `--open-browser` | WEB 应用启动后自动打开浏览器（WEB 类型默认启用；非 WEB 类型显式指定也可启用，与配置 `open_browser` 任一启用即生效） |
-
-`--dry-run` 输出打包计划表格（项目信息/依赖分析/构建选项），便于打包前确认配置正确，避免无效构建。
 
 `--lock` 与 `--frozen` 组成可复现依赖流程：
 
@@ -140,6 +171,7 @@ fsp r [project] [--entry <name>] [--debug] [--profile] [-- <args>...]
 
 剖析选项支持多次运行统计（`-PR N` 取 wall_ms 中位数实际样本做汇总与对比基准）与 GUI 界面就绪自终止（Qt/tkinter 主循环首帧上屏即打点）。详见 [性能文档](../dev/performance.md)。
 
+(cli-package)=
 ## fsp package
 
 ```text

@@ -237,6 +237,9 @@ AI 协作从 [AGENTS.md](AGENTS.md) 开始。详细架构与模块索引见 [架
 
 ## 文档
 
+- [从零到安装包](docs/user/getting-started.md) — 15 分钟上手（新用户先看这个）
+- [核心概念](docs/user/concepts.md) — 术语表与 `dist/` 目录结构
+- [故障排查](docs/user/troubleshooting.md) — 按症状查根因
 - [CLI 参考](docs/user/cli.md) — 全部命令与选项明细
 - [配置参考](docs/user/configuration.md) — `[tool.fspack]` 配置项与多入口声明
 - [离线打包指南](docs/user/offline.md) — 内网/离线机打包方案

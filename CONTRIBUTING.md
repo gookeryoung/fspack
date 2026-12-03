@@ -94,9 +94,10 @@ Examples:
 
 1. Keep the change focused; unrelated cleanups go in a separate PR
 2. Update `README.md` / `docs/` and `CHANGELOG.md` when the interface changes
-3. Run `make pre-push` and ensure it is green; CI must pass with the same rules
-4. PR description should reference related issues
-5. Do not bypass hooks (`--no-verify`), skip tests, or relax coverage — fix the root cause
+3. Docs language policy: the docs site body (`docs/user/**`, `docs/dev/**`) is written in Chinese; English lives in `README.md`. Full English translation of the docs site is a separate, not-yet-scheduled task — do not mix languages page by page
+4. Run `make pre-push` and ensure it is green; CI must pass with the same rules
+5. PR description should reference related issues
+6. Do not bypass hooks (`--no-verify`), skip tests, or relax coverage — fix the root cause
 
 ## Testing Guidelines
 

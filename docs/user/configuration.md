@@ -1,6 +1,42 @@
 # 配置参考
 
-`pyproject.toml` 的 `[tool.fspack]` 段支持以下配置项（均可选）：
+**谁该看**：默认行为不满足需求、要找具体 `[tool.fspack]` 字段的人。
+**读完你能**：判断哪些事情必须写配置（以及写在哪），哪些交给默认值与 CLI 旗标就行。
+**前置**：已能跑通一次 `fsp b`；没跑通先看 [从零到安装包](getting-started.md)。
+
+所有配置项都是可选的：不写任何 `[tool.fspack]` 也能打包。需要写配置的典型场景见
+[核心概念 · 为什么默认零配置](concepts.md) 末尾的表。
+
+## 按图索骥
+
+| 我想… | 看哪节 | 关键字段 |
+|--------|--------|----------|
+| 换 exe 图标 | 本页开头示例 | `icon` |
+| 让产物体积更小 | [wheel 精简用户规则](#conf-slim) | `slim-include` / `slim-exclude` |
+| 不要把某些目录拷进 `dist/src` | [源码复制排除规则](#conf-exclude) | `exclude` / `include-dirs` |
+| 用私有 PyPI / 本地 wheel | 本页开头示例 | `extra-index-urls` / `find-links` |
+| 一个项目出多个 exe | [多入口声明](#conf-scripts) | `[project.scripts]` |
+| 一个项目出多个 Python 版本的包 | [多版本打包](#conf-versions) | `python-versions` |
+| 默认开启 Nuitka / 关掉体积报告 | [构建默认值](#conf-defaults) | `nuitka`、`no_size_report` 等 |
+| 桌面/开始菜单快捷方式 | [多入口快捷方式](#conf-shortcuts) | `[tool.fspack.shortcuts.<入口名>]` |
+| 安装包代码签名 | [分发指南](distribution.md) | `sign-exe-certificate` 等 |
+| 可选依赖按需打包 | [可选依赖分组（extras）](#conf-extras) | `--extra` / `extras` |
+
+## 最小可用配置
+
+从这两三行开始就够了，其余字段用到再加（完整字段在下文各节与「构建默认值」）：
+
+```toml
+[tool.fspack]
+icon = "assets/app.ico"
+
+[project.scripts]              # 入口声明用 PEP 621 标准，fspack 没有自己的一套
+gui = "myapp.gui:main"
+```
+
+## 全部字段总览
+
+下面是完整的 `[tool.fspack]` 示例（每个字段的含义见对应小节）：
 
 ```toml
 [tool.fspack]
@@ -20,6 +56,7 @@ cli = "myapp.cli:main"
 gui = "myapp.gui:main"
 ```
 
+(conf-slim)=
 ## wheel 精简用户规则
 
 `slim-include`/`slim-exclude` 支持 fnmatch glob 模式，匹配 wheel 内 POSIX 相对路径。
@@ -70,6 +107,7 @@ slim-exclude = [
 - fspack 自身的 `pyproject.toml` 就是按上述方式排除这三者的（fspack 运行期
   从不导入它们），可作为参考。
 
+(conf-exclude)=
 ## 源码复制排除规则
 
 `fsp b` 复制源码到 `dist/src` 时自动排除以下内容：
@@ -92,6 +130,7 @@ include-dirs = [".claude/skills"]   # 该目录树原样进入 dist/src
 `include-dirs` 仅对隐藏目录自动排除生效，对 `node_modules`/`.env`/元数据等
 具名排除规则无强制效果；`exclude` 显式排除始终优先。
 
+(conf-defaults)=
 ## 构建默认值
 
 以下配置项作为 CLI 标志未显式指定时的回退默认值：
@@ -124,6 +163,7 @@ compiler = "auto"            # Windows Nuitka 编译器：auto / msvc / mingw
 python-versions = []         # 多版本打包的目标 Python 版本（空/省略 = 单版本，行为不变）
 ```
 
+(conf-extras)=
 ## 可选依赖分组（extras）
 
 fspack 支持 [PEP 621](https://peps.python.org/pep-0621/) 的 `[project.optional-dependencies]`，
@@ -149,6 +189,7 @@ fsp p --extra full               # package 子命令同样支持
 未指定 CLI `--extra` 时用配置默认；两者均未指定时仅打包 `[project] dependencies`。
 未知分组名报错并列出可选分组。extras 变化触发依赖分析缓存失效（重新分析）。
 
+(conf-versions)=
 ## 多版本打包
 
 `[tool.fspack] python-versions` 可一次产出多个 Python 版本的产物。版本号支持
@@ -173,6 +214,7 @@ fsp p          # 逐版本打包：各版本 release/ 下产出对应发行包
   `py<版本>` 段，各版本互不覆盖。
 - **CLI 优先**：`--py-version` 显式指定时忽略 `python-versions`，只构建该版本一次。
 
+(conf-scripts)=
 ## 多入口声明
 
 入口声明使用 PEP 621 标准的 `[project.scripts]`，fspack 自动识别 flat/src layout，
@@ -191,6 +233,7 @@ web = "myapp.web:main"   # 生成 web.exe
 > 历史版本的 `[tool.fspack.entries]` 已移除：声明该表时会报错并提示迁移到
 > `[project.scripts]`。
 
+(conf-shortcuts)=
 ### 多入口快捷方式
 
 默认（未配置）时，Windows 安装包只为默认入口生成一个以项目名命名的桌面与
