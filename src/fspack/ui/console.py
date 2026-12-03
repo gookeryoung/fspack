@@ -238,7 +238,7 @@ class StageLogHandler(logging.Handler):
             self.handleError(record)
 
     def _prefix(self, record: logging.LogRecord) -> str:
-        """构造固定宽度前缀：``INFO `` 或 ``HH:MM:SS INFO ``."""
+        """构造固定宽度前缀：``INFO`` 或 ``HH:MM:SS INFO`` （右侧补齐空格）."""
         label = self._LABELS.get(record.levelno, ("INFO ", "cyan"))[0]
         if not self._show_time:
             return f"{label} "
@@ -508,7 +508,7 @@ class ConsoleUI:
         """非交互场景输出最终结果行（交互终端已有 success/error 收尾，不重复）.
 
         形如 ``RESULT ok total=95.2s artifacts=2``；失败时 ``RESULT fail …``。
-        CI 可直接 grep ``^RESULT `` 判定结果，不再依赖进度条最后一帧。
+        CI 可直接 grep ``^RESULT`` 判定结果，不再依赖进度条最后一帧。
         """
         if self.is_interactive:
             return

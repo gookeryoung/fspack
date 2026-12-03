@@ -15,13 +15,13 @@ pytest-benchmark 格式 JSON，按测试名找最小 median 作为最佳基准�
 （:attr:`BenchmarkCategory.deterministic`）耗时与机器负载无关，一旦退化即视为
 真实代码回归信号，不做抖动豁免。
 
-与 :mod:spack.doctor.bench 的关系：后者处理 doctor 自身模板构建基准剖析
+与 :mod:`fspack.doctor.bench` 的关系：后者处理 doctor 自身模板构建基准剖析
 （schema `fspack/doctor-bench-profile/1`，落盘 `fsp-d-*.json`），本模块
 处理 pytest-benchmark 原生 JSON（`{"benchmarks": [...]}`）。两类 JSON 同目录
 共存但结构完全不同，本模块解析时跳过非 pytest-benchmark 格式的 JSON（如
 doctor / profile_log 系列）。
 
-CLI 入口见 :func:compare_entry，由 `fspack.cli._run_doctor` 在 doctor 子
+CLI 入口见 :func:`compare_entry`，由 ``fspack.cli._run_doctor`` 在 doctor 子
 命令 `--bench-compare` 触发。
 
 退出码：0=无退化或无历史基线，1=有退化超过阈值。
@@ -622,11 +622,11 @@ def compare_entry(
     `fsp doctor --bench-compare` 的实际执行函数（参数由 CLI 层解析后直接
     传入）。退出码语义：0=通过，1=有阻断级退化。
 
-    :param bench_dir: benchmark JSON 目录，默认 `Path(".benchmarks")`
+    :param bench_dir: benchmark JSON 目录，默认 ``Path(".benchmarks")``
     :param threshold: 全局退化阈值百分比
     :param categories: 启用的基线类别列表，传 None 禁用类别分组
     :param list_categories: True 时仅打印类别阈值并返回 0
-    :param fail_on: ``all``=所有类别退化都阻断；``deterministic``=只有
+    :param fail_on: ``all`` 表示所有类别退化都阻断；``deterministic`` 表示只有
         :attr:`BenchmarkCategory.deterministic` 类别阻断，抖动敏感项只告警
         （shared runner 上推荐，避免机器世代差异导致 CI 失败）
     :return: 退出码

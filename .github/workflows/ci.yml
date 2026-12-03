@@ -204,7 +204,7 @@ jobs:
         run: python3 scripts/check_release.py --dist
 
   # ===== 文档构建：docs 改动与代码改动都跑（autodoc 会导入源码）=====
-  # 不启用 -W：当前存在 autodoc 重复目标等历史告警，先守住「构建成功」。
+  # 与 `make doc` 同口径启用 `-W`：告警即失败，防止 docs 站静默腐化。
   docs:
     name: Docs build
     needs: changes

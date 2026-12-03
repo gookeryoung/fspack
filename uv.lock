@@ -292,6 +292,7 @@ dependencies = [
 
 [package.optional-dependencies]
 dev = [
+    { name = "docutils" },
     { name = "prek" },
     { name = "pyrefly" },
     { name = "pytest" },
@@ -317,6 +318,7 @@ lint = [
     { name = "ruff" },
 ]
 test = [
+    { name = "docutils" },
     { name = "pytest" },
     { name = "pytest-benchmark" },
     { name = "pytest-cov" },
@@ -332,6 +334,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "certifi", specifier = ">=2023.7.22" },
+    { name = "docutils", marker = "extra == 'test'", specifier = ">=0.18,<0.21" },
     { name = "fspack", extras = ["lint", "test"], marker = "extra == 'dev'" },
     { name = "myst-parser", marker = "extra == 'docs'", specifier = ">=3.0" },
     { name = "pefile", specifier = ">=2024.8.26" },

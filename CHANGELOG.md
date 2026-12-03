@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- 新增 `tests/unit/core/test_docstring_rst.py`：用 docutils 扫描 `src/fspack` 全部 docstring，快速捕获会让 docs job 的 `-W` 失败的行内标记错误（本地 `make go` 即可反馈，不必等 CI）；`test` extra 相应增加 `docutils` 依赖
 - 新增 AI 开发契约 `AGENTS.md`（S/L/F 分级、内环、H1..H12 红线）与四角色操作卡 `.agents/skills/{spec-writer,implementer,gate-runner,release-manager}/SKILL.md`、需求卡片模板；规则只维护在 `AGENTS.md`，不另设流程副本
 - `Makefile` 新增快反馈命令：`preflight`（版本 + lockfile + 工作区）、`check-fast`（F0）、`go`（F1）、`pre-push`（F2）、`retest`（只重跑失败）、`dist-check`；覆盖率阈值移除重复定义，只读 `pyproject.toml`
 - 新增 `scripts/check_release.py`：同时校验 `pyproject.toml` / `__init__.py` 版本一致性、发布 tag（`vX.Y.Z`）与 `uv build` 产物（wheel 的 `py.typed` / `resources/` 与 sdist 关键文件）
@@ -24,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 开发期目录集合统一到 `fspack.core.devdirs`，`fingerprint` / `recursive` / `icon` / `sync` 共享基础集合；ELF / Mach-O 依赖解析共用 `dep_analyzer.dispatch`
 - `.copier-answers.yml` 的 `min_python_version` 修正为 3.8；ruff 固定为 `0.16.8`，与 pre-commit 同步
 - 修复全部 Sphinx 告警（159 → 0）：统一中文全角括号与行内标记的空格、补齐列表/定义列表空行、消除 autodoc 重复目标；`make doc` 与 CI docs job 启用 `-W --keep-going`，ReadTheDocs 同步 `fail_on_warning: true`
+- 修复 `compare_entry` docstring 行内字面量后接符号（``all``= …）导致 CI docs job 的 `-W` 报错（Inline literal start-string without end-string），并补齐模块 docstring 中缺失的角色反引号
 - 修复 benchmark gate 跨 runner 世代误报：系统性抖动改为统计「变慢 > 20%」的抖动敏感测试广度，不再只看超过类别阈值的少数项；重置 v3 基线缓存，并恢复 `.benchmarks` 隐藏目录 artifact 上传
 - benchmark CI 改用 `--bench-fail-on deterministic`：仅 mock sleep / fake 工具链等确定性类别阻断，抖动敏感项只告警，shared runner 抖动不再导致 CI 失败；本地仍可用 `all` 做全量对比
 
