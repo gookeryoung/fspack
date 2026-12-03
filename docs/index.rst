@@ -93,10 +93,11 @@ Development
 
 .. code-block:: bash
 
-   uv sync --extra dev                                          # Install dev dependencies
-   uv run pytest -m "not slow" --cov=fspack --cov-fail-under=95 # Tests
-   uv run pyrefly check                                         # Type check
-   uv run ruff check src tests                                  # Lint
+   uv sync                       # Install dev dependencies (lint + test + docs)
+   make go                       # F1: lint + typecheck + full fast test suite
+   make pre-push                 # F2: before commit (adds Linux-platform typecheck)
+   make check                    # F3: coverage + full local gates
 
-Run ``make help`` for all shortcuts; multi-version tests with ``make tox``.
-Architecture and implementation details: :doc:`dev/architecture`.
+Run ``make help`` for all shortcuts. The full OS × Python matrix and real-build
+e2e jobs run in CI only; AI agents start from ``AGENTS.md``. Architecture and
+implementation details: :doc:`dev/architecture`.

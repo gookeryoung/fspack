@@ -14,7 +14,6 @@ __pycache__/
 .coverage.*
 htmlcov/
 coverage.xml
-.tox/
 
 # 工具缓存
 .ruff_cache/

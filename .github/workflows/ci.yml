@@ -5,14 +5,81 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  workflow_dispatch:  # 手动触发：changes 无法取 base 时按全量（fail-safe）
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+# GitHub runner 在海外：pyproject 默认的阿里云镜像会超时 / 限速，
+# 统一用 UV_DEFAULT_INDEX 覆盖回官方源；本地开发仍走 pyproject 的国内镜像。
+env:
+  UV_DEFAULT_INDEX: https://pypi.org/simple
+  UV_HTTP_TIMEOUT: "60"
+  # Windows 默认控制台编码（cp1252/cp936）无法编码中文日志字符，
+  # _compat.py 的 CICompat.ensure_utf8_stdio 只重配置 pytest 捕获流；
+  # 强制 UTF-8 确保 CI 日志与本地非交互终端均可正常输出中文。
+  PYTHONIOENCODING: utf-8
+  PYTHONUTF8: "1"
+
 jobs:
+  # 判定改动落在哪个域：代码 / 文档 / e2e。
+  # 纯文档改动不再拉起 21 格测试矩阵；只改后端单测工具的 PR 不再跑真实构建。
+  # 首次推送 / 手动触发 / force push（base 已不在历史）一律按全量（fail-safe）。
+  changes:
+    name: Detect change scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
+      docs: ${{ steps.scope.outputs.docs }}
+      e2e: ${{ steps.scope.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # 需要与 base commit 做 diff：PR 对比 base.sha，push 对比 before，浅克隆拿不到
+          fetch-depth: 0
+
+      - name: Detect change scope
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          # 纯文档集合：不触发代码门禁（ruff / pyrefly / 21 格测试 / 打包）。
+          docs_re='^(docs/|README\.md$|README\.zh-CN\.md$|CHANGELOG\.md$|CONTRIBUTING\.md$|CODE_OF_CONDUCT\.md$|SECURITY\.md$|LICENSE$|\.github/(ISSUE_TEMPLATE/|pull_request_template\.md$|FUNDING\.yml$))'
+          # 会影响真实构建 / 运行链路的输入：只有这些变化才跑 e2e 与 macOS 原生构建。
+          e2e_re='^(src/|tests/|pyproject\.toml$|uv\.lock$|Makefile$|\.github/workflows/ci\.yml$)'
+
+          if [ -z "${BASE_SHA}" ] || [ "${BASE_SHA}" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            printf 'code=true\ndocs=true\ne2e=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed="$(git diff --name-only "${BASE_SHA}" "${HEAD_SHA}")"
+          if [ -z "${changed}" ]; then
+            printf 'code=false\ndocs=false\ne2e=false\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if printf '%s\n' "${changed}" | grep -qvE "${docs_re}"; then code=true; else code=false; fi
+          if printf '%s\n' "${changed}" | grep -qE "${docs_re}"; then docs=true; else docs=false; fi
+          if printf '%s\n' "${changed}" | grep -qE "${e2e_re}"; then e2e=true; else e2e=false; fi
+          # 代码 + 文档混合改动：autodoc 会导入源码，文档构建也要跑
+          if [ "${code}" = "true" ]; then docs=true; fi
+
+          printf 'code=%s\ndocs=%s\ne2e=%s\n' "$code" "$docs" "$e2e" >> "$GITHUB_OUTPUT"
+          echo "scope: code=$code docs=$docs e2e=$e2e"
+
   lint:
     name: Lint & Typecheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,12 +103,30 @@ jobs:
           uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/audit-requirements.txt
           uvx pip-audit --strict -r /tmp/audit-requirements.txt
 
-      - name: Ruff check
-        run: uv run ruff check src tests
+      # 版本号单点一致（H9）：pyproject 与 __init__ 任一漂移都让发布产物版本失真
+      - name: Version consistency
+        run: uv run python scripts/check_release.py
 
-      - name: Ruff format check
-        run: uv run ruff format --check src tests
+      - name: Cache ruff
+        uses: actions/cache@v5
+        with:
+          path: .ruff_cache
+          key: ruff-${{ runner.os }}-${{ hashFiles('pyproject.toml') }}
 
+      - name: Ruff check + format
+        run: |
+          uv run ruff check src tests scripts --cache-dir .ruff_cache
+          uv run ruff format --check src tests scripts
+
+      - name: Cache pyrefly
+        uses: actions/cache@v5
+        with:
+          path: .pyrefly_cache
+          key: pyrefly-${{ runner.os }}-${{ hashFiles('pyrefly.toml', 'pyproject.toml', 'src/**/*.py', 'scripts/**/*.py') }}
+          restore-keys: |
+            pyrefly-${{ runner.os }}-
+
+      # 与 Makefile 口径一致：默认单线程检查，跨平台差异由 typecheck-ci 单独覆盖
       - name: Pyrefly check
         run: uv run pyrefly check
 
@@ -51,6 +136,8 @@ jobs:
   # doctor 的 MACOS 工具检查链路（req-04 macOS 运行时支持）
   test:
     name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -77,22 +164,77 @@ jobs:
       - name: Sync dependencies
         run: uv sync --frozen --extra test --python ${{ matrix.python-version }}
 
+      # 覆盖率只在 ubuntu + 3.12 单点判定：阈值唯一来源 pyproject 的 fail_under（H4）。
+      # 其余 20 格只跑功能测试，避免 21 份重复覆盖率报告拉长关键路径；
+      # 平台分支由对应单测覆盖，不靠「在各平台各算一次覆盖率」证明。
+      - name: Run tests (coverage gate)
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        run: uv run pytest -m "not slow" -n 4 --dist loadfile --cov=fspack --cov-report=term-missing
+
       - name: Run tests
-        env:
-          # Windows 默认控制台编码（cp1252/cp936）无法编码中文日志字符，
-          # _compat.py 的 CICompat.ensure_utf8_stdio 只重配置 pytest 捕获流，
-          # pytest 回放失败输出到真实 stdout/stderr 时仍触发 UnicodeEncodeError。
-          # 强制 UTF-8 确保 CI 日志与本地非交互终端均可正常输出中文。
-          PYTHONIOENCODING: utf-8
-          PYTHONUTF8: "1"
-        run: uv run pytest -m "not slow" --cov=fspack --cov-fail-under=95 --cov-report=term-missing
+        if: matrix.os != 'ubuntu-latest' || matrix.python-version != '3.12'
+        run: uv run pytest -m "not slow" -n 4 --dist loadfile
+
+  # ===== 分发包自检：构建 + wheel/sdist 内容 + 版本一致性 =====
+  # 单元测试不覆盖 hatchling 打包配置（force-include py.typed、sdist 排除规则），
+  # 这里用真实 `uv build` 产物守护，避免发布时才发现缺文件。
+  package:
+    name: Package (wheel + sdist)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          save-cache: false
+
+      - name: Build distributions
+        run: uv build
+
+      - name: Check metadata (twine)
+        run: uvx twine check dist/*
+
+      - name: Check artifact contents
+        run: python3 scripts/check_release.py --dist
+
+  # ===== 文档构建：docs 改动与代码改动都跑（autodoc 会导入源码）=====
+  # 不启用 -W：当前存在 autodoc 重复目标等历史告警，先守住「构建成功」。
+  docs:
+    name: Docs build
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          save-cache: false
+
+      - name: Sync dependencies
+        run: uv sync --frozen --extra docs
+
+      - name: Build docs
+        run: uv run sphinx-build -b html docs docs/_build/html
 
   # ===== 端到端（真实构建/运行）：独立 job，不计入主门禁 =====
   # 覆盖单测 mock 层无法验证的链路：真实镜像下载运行时与依赖、产物执行为冒烟、
   # 交叉构建 Windows 目标（Linux + mingw）、--lock/--frozen 端到端校验。
-  # 这些用例均标记 e2e（多数同时 slow），主门禁 `-m "not slow"` 不会执行。
+  # 只在源码 / 依赖 / 构建配置变化时触发，文档与测试工具改动不陪跑。
   e2e:
     name: E2E (ubuntu-latest)
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -127,9 +269,6 @@ jobs:
         run: uv sync --frozen --extra test --python 3.11
 
       - name: Run e2e tests
-        env:
-          PYTHONIOENCODING: utf-8
-          PYTHONUTF8: "1"
         run: uv run pytest -m e2e -v
 
   # ===== macOS 原生真实构建：arm64 + x86_64 双格，验证 Mach-O 产物 =====
@@ -140,6 +279,8 @@ jobs:
   # 不写死 arm64。失败即为真实缺陷，不得改为 mock/skip 绕过。
   e2e-macos:
     name: E2E (${{ matrix.runner }}, native)
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
@@ -173,9 +314,6 @@ jobs:
         run: uv sync --frozen --extra test --python 3.11
 
       - name: Run macOS native e2e
-        env:
-          PYTHONIOENCODING: utf-8
-          PYTHONUTF8: "1"
         run: uv run pytest -m e2e -v
 
   # ===== 性能基准监控：仅 push to main 触发，PR 不触发 =====
@@ -189,8 +327,9 @@ jobs:
   # 负载波动不阻断 CI。
   benchmark:
     name: Benchmark gate
+    needs: changes
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.code == 'true'
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5

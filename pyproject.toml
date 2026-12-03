@@ -37,7 +37,7 @@ requires-python = ">=3.8"
 version = "0.7.2"
 
 [project.optional-dependencies]
-dev = [ "fspack[lint,test]", "prek>=0.4.5", "tox-uv>=1.13.1", "tox>=4.25.0" ]
+dev = [ "fspack[lint,test]", "prek>=0.4.5" ]
 docs = [
     "myst-parser>=3.0",
     "sphinx-rtd-theme>=2.0",

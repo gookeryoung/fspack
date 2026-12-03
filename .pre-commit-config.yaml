@@ -14,6 +14,12 @@ repos:
     rev: v5.0.0
     hooks:
       - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=512]
+      - id: check-toml
+        exclude: ^src/fspack/resources/
+      - id: check-yaml
+        exclude: ^src/fspack/resources/
       - id: debug-statements
         # 模板占位文件（$entry_module）非合法 Python，跳过 ast 解析
         exclude: ^src/fspack/resources/

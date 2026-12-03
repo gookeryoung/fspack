@@ -27,6 +27,12 @@ permissions:
   contents: write
   id-token: write
 
+# GitHub runner 在海外：pyproject 默认的国内镜像会拖慢 / 超时，
+# 发布链统一用官方源；本地开发仍走 pyproject 的国内镜像。
+env:
+  UV_DEFAULT_INDEX: https://pypi.org/simple
+  UV_HTTP_TIMEOUT: "60"
+
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -40,6 +46,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+
+      # 发布前校验 tag 与包版本一致（H9）：避免 v0.7.2 tag 发布出 0.7.1 的产物
+      - name: Verify tag matches package version
+        run: python3 scripts/check_release.py --tag "$GITHUB_REF_NAME"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.0

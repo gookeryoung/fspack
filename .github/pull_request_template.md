@@ -17,18 +17,21 @@ Closes #
 
 ```bash
 # Install dev dependencies
-uv sync --extra dev
+uv sync
 
-# Run tests
-make check
+# Fast local gate (lint + typecheck + full fast test suite)
+make go
+
+# Before commit
+make pre-push
 ```
 
 ## Checklist
 
 - [ ] Code follows project style (ruff format, pyrefly passes)
 - [ ] Tests added or updated to cover changes
-- [ ] All tests pass (`make check`)
-- [ ] Documentation updated if API changed
+- [ ] `make pre-push` passes locally; CI's full OS × Python matrix is green
+- [ ] Documentation and `CHANGELOG.md` updated if API / CLI / behavior changed
 - [ ] No breaking changes, or breaking changes documented
 
 ## Screenshots

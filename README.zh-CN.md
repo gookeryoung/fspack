@@ -231,13 +231,14 @@ Windows exe 自动嵌入 PE 资源段（VS_VERSIONINFO/manifest/图标）降低�
 ## 开发
 
 ```bash
-uv sync --extra dev                          # 安装开发依赖
-uv run pytest -m "not slow" --cov=fspack --cov-fail-under=95  # 测试
-uv run pyrefly check                         # 类型检查
-uv run ruff check src tests                  # lint
+uv sync                     # 安装开发依赖（lint + test + docs）
+make go                     # F1：lint + 类型检查 + 全量快测
+make pre-push               # F2：提交前（含 Linux 平台类型检查）
+make check                  # F3：覆盖率 + 完整本地门禁
 ```
 
-`make help` 查看全部快捷命令。详细架构与模块索引见 [架构文档](docs/dev/architecture.rst)。
+`make help` 查看全部快捷命令。全平台 × Python 3.8–3.14 矩阵与真实构建 e2e 仅在 CI 运行；
+AI 协作从 [AGENTS.md](AGENTS.md) 开始。详细架构与模块索引见 [架构文档](docs/dev/architecture.rst)。
 
 ## 文档
 

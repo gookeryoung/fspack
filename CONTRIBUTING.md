@@ -30,9 +30,13 @@ suggestion, please provide:
 
 1. Fork the repo and create your branch from `main`
 2. If you've added code that should be tested, add tests
-3. If you've changed APIs, update the documentation
-4. Ensure the test suite passes
+3. If you've changed APIs, update the documentation and `CHANGELOG.md`
+4. Run `make pre-push` locally; CI runs the full OS × Python matrix
 5. Make sure your code lints
+
+> Using an AI coding agent? Start from [`AGENTS.md`](AGENTS.md). It is the single
+execution contract (grading, gates, red lines) and role cards live in
+[`.agents/skills/`](.agents/skills/).
 
 ## Development Setup
 
@@ -41,21 +45,27 @@ suggestion, please provide:
 git clone https://github.com/your-username/fspack.git
 cd fspack
 
-# Install dependencies
-uv sync --extra dev
+# Install all dev dependencies (lint + test + docs + image)
+uv sync
 
-# Run tests (fast, skip slow e2e tests)
-uv run pytest -m "not slow" --cov=fspack --cov-fail-under=95
+# F0: fast static gate, run after every edit (~10s)
+make check-fast
 
-# Run linter
-uv run ruff check src tests
+# F1: fast tests (full suite, xdist, no slow/e2e builds)
+make go
 
-# Run type checker
-uv run pyrefly check
+# F2: before commit (adds Linux-platform typecheck)
+make pre-push
 
-# Run the full check suite
+# F3: full local gate (coverage + cross-platform typecheck)
 make check
+
+# Build + verify wheel/sdist contents
+make build && make dist-check
 ```
+
+Run `make help` for all shortcuts. The full OS × Python (3.8–3.14) matrix and
+real-build e2e jobs run in CI only; do not try to reproduce all of them locally.
 
 ## Code Style
 
@@ -82,11 +92,11 @@ Examples:
 
 ## Pull Request Process
 
-1. Ensure any install or build dependencies are removed before the end of the layer
-   when doing a build
-2. Update the README.md with details of changes to the interface
-3. Run the full test suite (`make check`) and ensure all tests pass
+1. Keep the change focused; unrelated cleanups go in a separate PR
+2. Update `README.md` / `docs/` and `CHANGELOG.md` when the interface changes
+3. Run `make pre-push` and ensure it is green; CI must pass with the same rules
 4. PR description should reference related issues
+5. Do not bypass hooks (`--no-verify`), skip tests, or relax coverage — fix the root cause
 
 ## Testing Guidelines
 
@@ -94,4 +104,5 @@ Examples:
 - **Edge cases**: Test boundary conditions and error paths
 - **Windows-specific tests**: Path handling, registry access, MAX_PATH limits
 - **Platform-independent**: Tests should use cross-platform assertions
+- **Python 3.8 compatibility**: `src/` and `tests/` must stay 3.8-syntax compatible (CI matrix starts at 3.8)
 - **Do not relax assertions** to make flaky tests pass — fix the root cause

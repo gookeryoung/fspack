@@ -236,14 +236,15 @@ recommendations including code signing: [Distribution Guide](docs/user/distribut
 ## 🛠️ Development
 
 ```bash
-uv sync --extra dev                                          # Install dev dependencies
-uv run pytest -m "not slow" --cov=fspack --cov-fail-under=95  # Tests
-uv run pyrefly check                                         # Type check
-uv run ruff check src tests                                  # Lint
+uv sync                                      # Install dev dependencies (lint + test + docs)
+make go                                      # F1: lint + typecheck + full fast test suite
+make pre-push                                # F2: before commit (adds Linux-platform typecheck)
+make check                                   # F3: coverage + full local gates
 ```
 
-Run `make help` for all shortcuts. Architecture and module index:
-[Architecture Docs](docs/dev/architecture.rst).
+Run `make help` for all shortcuts. Full OS × Python (3.8–3.14) matrix and
+real-build e2e jobs run in CI only. AI agents start from [AGENTS.md](AGENTS.md).
+Architecture and module index: [Architecture Docs](docs/dev/architecture.rst).
 
 ## 📚 Documentation
 

@@ -44,7 +44,7 @@ body:
     attributes:
       label: Actual Behavior
       description: What actually happened?
-      placeholder: fsp b crashes with ImportError: ...
+      placeholder: "fsp b crashes with ImportError: ..."
 
   - type: markdown
     attributes:

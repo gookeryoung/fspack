@@ -9,7 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- 新增 AI 开发契约 `AGENTS.md`（S/L/F 分级、内环、H1..H12 红线）与四角色操作卡 `.agents/skills/{spec-writer,implementer,gate-runner,release-manager}/SKILL.md`、需求卡片模板；规则只维护在 `AGENTS.md`，不另设流程副本
+- `Makefile` 新增快反馈命令：`preflight`（版本 + lockfile + 工作区）、`check-fast`（F0）、`go`（F1）、`pre-push`（F2）、`retest`（只重跑失败）、`dist-check`；覆盖率阈值移除重复定义，只读 `pyproject.toml`
+- 新增 `scripts/check_release.py`：同时校验 `pyproject.toml` / `__init__.py` 版本一致性、发布 tag（`vX.Y.Z`）与 `uv build` 产物（wheel 的 `py.typed` / `resources/` 与 sdist 关键文件）
+- CI 新增 `changes` 变更域判定、`package`（twine + 产物内容）与 `docs` 构建 job；覆盖率只在 ubuntu + Python 3.12 单点判定，其余矩阵格跑功能测试；e2e / macOS 原生构建只在源码、依赖或构建配置变化时触发
+
+### Changed
+- CI 与 Release 在 GitHub runner 上统一用 `UV_DEFAULT_INDEX` 覆盖回 PyPI 官方源，避免 `pyproject.toml` 的国内镜像在海外 runner 超时；测试 job 增加 `-n 4 --dist loadfile` 并行
+- Release 的 PyPI job 在构建前校验 tag 与包版本一致，避免 tag 与产物版本漂移
+- `.pre-commit-config.yaml` 增加 `check-toml` / `check-yaml` / `check-added-large-files` 钩子；README / CONTRIBUTING / 文档站的开发命令统一改为 `make` 快反馈入口
+- `make push` 只推当前分支，不再自动推 tag：tag 与发布仍由人工授权，避免一次 `make push` 意外触发 Release
+
+### Removed
+- 移除 `tox.ini`、`tox` / `tox-uv` 开发依赖与 `make tox`：多 Python 版本验证已由 CI 的 3.8–3.14 矩阵覆盖，不再维护第二套环境构建配置
+- 移除 `make pub` 手动上传 PyPI 的路径，发布统一走 tag → `release.yml` OIDC，避免绕过发布校验
+- 删除未纳入文档树且链接已失效的 `docs/analysis/*.md`；`docs/changelog.rst` 不再复制整份历史，改为指向仓库根 `CHANGELOG.md` 与 GitHub Releases
+
 ### Fixed
+- 修复 `.github/ISSUE_TEMPLATE/bug_report.yml` 的 `placeholder` 未加引号导致 YAML 冒号解析失败（`check-yaml` 已可守护）
 - 修复自打包产物（`fsp`/`fspack`）所有命令静默退出、`-V`/`-h` 无任何输出：`fspack/cli/__init__.py` 补回 `if __name__ == "__main__": main()` 守卫。`[project.scripts]` 的 `fspack.cli:main` 解析到包级 `__init__.py`（`function` 段按设计被忽略），wrapper 以 `runpy.run_module("fspack.cli.__init__", run_name="__main__")` 运行包体，缺少守卫时 `main()` 永不被调用；新增 `tests/unit/cli/test_cli.py::test_cli_package_is_runnable_as_entry_module` 用子进程按同样方式运行该模块来守护
 
 ## [0.7.0] - 2026-11-23
