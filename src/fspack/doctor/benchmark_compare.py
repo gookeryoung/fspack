@@ -67,6 +67,12 @@ DEFAULT_THRESHOLD = 25.0
 # 20-110%，属 runner 世代差异。真实退化（≥2x）绝对差仍远超 stddev。
 NOISE_FLOOR_SECONDS = 5e-5
 
+# 系统性抖动判定：抖动敏感测试只要「变慢」超过该幅度就计入广度，
+# 不要求超过各自类别阈值。类别阈值（如 ast_scheduling 100%）是为
+# 单测试退化设计的，跨 runner 世代整体慢 1.5-2x 时多数测试未过阈值，
+# 却已构成系统性抖动。
+SYSTEMIC_MIN_DELTA_PCT = 20.0
+
 
 @dataclass(frozen=True)
 class BenchmarkEntry:
@@ -457,8 +463,8 @@ def _detect_systemic_regression(report: ComparisonReport) -> None:
     - 可比测试数 ≥ 5（样本足够，避免小样本误判）
     - 无确定性类别测试退化（mock ``time.sleep`` 的耗时与 runner 负载无关，
       这类测试退化是真实代码信号，不做抖动豁免）
-    - 抖动敏感测试的退化率 ≥ 40%（至少四成测试退化，体现"同步"特征）
-    - 退化测试的平均退化幅度 ≥ 20%（中等幅度，排除边缘抖动）
+    - 抖动敏感测试中「变慢 > 20%」的比例 ≥ 40%（至少四成测试同步变慢）
+    - 这些变慢测试的平均幅度 ≥ 20%（中等幅度，排除边缘抖动）
 
     阈值依据：
     - 2026-08-02 run #275：5/9 退化（56%），中位 45.9%，平均 43.2%
@@ -496,23 +502,26 @@ def _detect_systemic_regression(report: ComparisonReport) -> None:
     if len(jitter_sensitive) < 5:
         return
 
-    regressed = [r for r in jitter_sensitive if r.is_regression]
-    if not regressed:
+    # 广度用「变慢 > 20%」而不是 is_regression：类别阈值（如 AST 调度 100%）
+    # 是为单测试退化设计的，跨 runner 世代整体慢 1.5-2x 时多数测试未过
+    # 各自阈值，但同样属于系统性抖动。
+    slowed = [r for r in jitter_sensitive if r.delta_pct > SYSTEMIC_MIN_DELTA_PCT]
+    if not slowed:
         return
 
-    regression_rate = len(regressed) / len(jitter_sensitive)
-    if regression_rate < 0.4:
+    slow_rate = len(slowed) / len(jitter_sensitive)
+    if slow_rate < 0.4:
         return
 
-    avg_delta = sum(r.delta_pct for r in regressed) / len(regressed)
+    avg_delta = sum(r.delta_pct for r in slowed) / len(slowed)
     if avg_delta < 20.0:
         return
 
     report.is_systemic = True
     report.systemic_detail = (
-        f"{len(regressed)}/{len(jitter_sensitive)} 抖动敏感测试退化"
-        f"（退化率 {regression_rate * 100:.0f}%），"
-        f"退化平均幅度 {avg_delta:.1f}%，判定为机器负载波动"
+        f"{len(slowed)}/{len(jitter_sensitive)} 抖动敏感测试变慢"
+        f"（变慢率 {slow_rate * 100:.0f}%），"
+        f"平均幅度 {avg_delta:.1f}%，判定为机器负载波动"
     )
 
 
@@ -606,18 +615,25 @@ def compare_entry(
     threshold: float = DEFAULT_THRESHOLD,
     categories: tuple[BenchmarkCategory, ...] | None = DEFAULT_CATEGORIES,
     list_categories: bool = False,
+    fail_on: str = "all",
 ) -> int:
     """CLI 入口：参数分发、执行对比、打印报告、返回退出码.
 
     `fsp doctor --bench-compare` 的实际执行函数（参数由 CLI 层解析后直接
-    传入）。退出码语义：0=通过，1=退化。
+    传入）。退出码语义：0=通过，1=有阻断级退化。
 
     :param bench_dir: benchmark JSON 目录，默认 `Path(".benchmarks")`
     :param threshold: 全局退化阈值百分比
     :param categories: 启用的基线类别列表，传 None 禁用类别分组
     :param list_categories: True 时仅打印类别阈值并返回 0
+    :param fail_on: ``all``=所有类别退化都阻断；``deterministic``=只有
+        :attr:`BenchmarkCategory.deterministic` 类别阻断，抖动敏感项只告警
+        （shared runner 上推荐，避免机器世代差异导致 CI 失败）
     :return: 退出码
     """
+    if fail_on not in ("all", "deterministic"):
+        raise ValueError(f"fail_on 必须是 all/deterministic，实际: {fail_on!r}")
+
     if list_categories:
         print("基线类别与阈值：")
         for cat in DEFAULT_CATEGORIES:
@@ -634,15 +650,30 @@ def compare_entry(
     if report.is_systemic:
         # 系统性退化（机器负载波动）：输出警告但不阻断 CI
         return 0
-    if report.regressions > 0:
-        # 显示退化项的详情，含类别阈值与绝对差便于排查
+
+    blocking = report.rows if fail_on == "all" else [r for r in report.rows if r.is_deterministic]
+    blocking_regressions = [r for r in blocking if r.is_regression]
+    jitter_regressions = [r for r in report.rows if r.is_regression and not r.is_deterministic]
+
+    if fail_on == "deterministic" and jitter_regressions:
+        print(
+            f"\n提示: {len(jitter_regressions)} 项抖动敏感退化未阻断"
+            "（shared runner 抖动，仅告警；需查看 artifact 人工确认）"
+        )
+
+    # 防御性兜底：report 计数与 rows 不一致时仍按计数阻断（正常路径不会出现）
+    if fail_on == "all" and report.regressions > 0 and not blocking_regressions:
         print(f"\n失败: {report.regressions} 项退化超过阈值（全局 {threshold:.0f}%）")
-        for row in report.rows:
-            if row.is_regression:
-                abs_delta = row.current_median - row.best_median
-                print(
-                    f"  {row.name}  Δ={_format_pct(row.delta_pct)}（{_format_time(abs_delta)}）  "
-                    f"阈值={row.threshold:.0f}%  类别={row.category or '（全局）'}"
-                )
+        return 1
+
+    if blocking_regressions:
+        label = "确定性" if fail_on == "deterministic" else "全部"
+        print(f"\n失败: {len(blocking_regressions)} 项{label}退化超过阈值（全局 {threshold:.0f}%）")
+        for row in blocking_regressions:
+            abs_delta = row.current_median - row.best_median
+            print(
+                f"  {row.name}  Δ={_format_pct(row.delta_pct)}（{_format_time(abs_delta)}）  "
+                f"阈值={row.threshold:.0f}%  类别={row.category or '（全局）'}"
+            )
         return 1
     return 0

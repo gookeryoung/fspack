@@ -68,8 +68,8 @@ class TestDetectSystemicRegression:
     阈值定义（2026-11-23 调整后）：
     - 可比测试数 ≥ 5
     - 无确定性类别（mock sleep）测试退化
-    - 抖动敏感测试退化率 ≥ 40%
-    - 退化平均幅度 ≥ 20%
+    - 抖动敏感测试中「变慢 > 20%」的比例 ≥ 40%
+    - 变慢测试的平均幅度 ≥ 20%
 
     阈值依据：run #275 实测 5/9 退化 + 平均 43.2% 应触发；2026-09-16 run
     12/26 退化 + 平均 23.4% 跨 11 模块确认为机器抖动，应触发但因旧阈值
@@ -184,6 +184,23 @@ class TestDetectSystemicRegression:
         cb._detect_systemic_regression(report)
         assert report.is_systemic is True
         assert "4/7" in report.systemic_detail
+
+    def test_broad_slowdown_below_category_thresholds_triggers(self) -> None:
+        """整体慢 1.5-2x 但多数未过类别阈值（AST 100%）时仍判系统性抖动.
+
+        2026-12-03 CI 真实场景：9 项超过各自阈值，另有大量 60-160% 的
+        抖动敏感测试因类别阈值宽松未计入 is_regression；用「变慢 > 20%」
+        统计广度后 24/29=83%，应触发系统性抖动而非阻断。
+        """
+        rows = (
+            [_row(f"r{i}", 2.0, 1.0, is_regression=True, delta_pct=60.0 + i) for i in range(9)]
+            + [_row(f"s{i}", 1.5, 1.0, is_regression=False, delta_pct=60.0 - i) for i in range(15)]
+            + [_row(f"f{i}", 1.05, 1.0, is_regression=False, delta_pct=5.0) for i in range(5)]
+        )
+        report = _report(rows)
+        cb._detect_systemic_regression(report)
+        assert report.is_systemic is True
+        assert "24/29" in report.systemic_detail
 
     def test_deterministic_tests_excluded_from_jitter_rate(self) -> None:
         """确定性 mock sleep 测试不计入抖动敏感分母（2026-11-23 真实场景）.
@@ -441,6 +458,37 @@ class TestCompareEntryExitCode:
         ts = cur.stat().st_mtime + 100
         os.utime(cur, (ts, ts))
         assert cb.compare_entry(bench_dir=tmp_path, threshold=25.0) == 1
+
+    def _write_pair(self, tmp_path: Path, name: str) -> None:
+        """写入历史 .1 与当前 .2 的 benchmark 对，当前文件更新."""
+        hist = {
+            "benchmarks": [{"name": name, "stats": {"median": 0.1, "min": 0.1, "mean": 0.1, "stddev": 0, "rounds": 20}}]
+        }
+        cur = {
+            "benchmarks": [{"name": name, "stats": {"median": 0.2, "min": 0.2, "mean": 0.2, "stddev": 0, "rounds": 20}}]
+        }
+        (tmp_path / "001.json").write_text(json.dumps(hist), encoding="utf-8")
+        cur_path = tmp_path / "002.json"
+        cur_path.write_text(json.dumps(cur), encoding="utf-8")
+        import os
+
+        ts = cur_path.stat().st_mtime + 100
+        os.utime(cur_path, (ts, ts))
+
+    def test_fail_on_deterministic_ignores_jitter(self, tmp_path: Path) -> None:
+        """fail_on=deterministic：抖动敏感项 +100% 只告警，exit 0."""
+        self._write_pair(tmp_path, "test_project_info_from_dir_baseline")
+        assert cb.compare_entry(bench_dir=tmp_path, threshold=10.0, fail_on="deterministic") == 0
+
+    def test_fail_on_deterministic_blocks_deterministic(self, tmp_path: Path) -> None:
+        """fail_on=deterministic：确定性类别 +100% 仍 exit 1."""
+        self._write_pair(tmp_path, "test_serial_compile_baseline")
+        assert cb.compare_entry(bench_dir=tmp_path, threshold=10.0, fail_on="deterministic") == 1
+
+    def test_fail_on_invalid_raises(self, tmp_path: Path) -> None:
+        """非法 fail_on 明确报错，避免静默退化为不阻断."""
+        with pytest.raises(ValueError, match="fail_on"):
+            cb.compare_entry(bench_dir=tmp_path, fail_on="never")
 
     def test_systemic_exit_zero(self, tmp_path: Path) -> None:
         """systemic 退化 exit 0（机器抖动不阻断）."""

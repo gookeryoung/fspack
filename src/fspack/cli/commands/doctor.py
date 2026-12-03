@@ -54,6 +54,7 @@ def _run_doctor(ns: argparse.Namespace) -> None:
         bench_threshold = getattr(ns, "bench_threshold", None) or DEFAULT_THRESHOLD
         bench_no_cats = getattr(ns, "bench_no_categories", False)
         bench_list = getattr(ns, "bench_list_categories", False)
+        bench_fail_on = getattr(ns, "bench_fail_on", None) or "all"
 
         categories = None if bench_no_cats else DEFAULT_CATEGORIES
 
@@ -62,6 +63,7 @@ def _run_doctor(ns: argparse.Namespace) -> None:
             threshold=bench_threshold,
             categories=categories,
             list_categories=bench_list,
+            fail_on=bench_fail_on,
         )
         sys.exit(rc)
 

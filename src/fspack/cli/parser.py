@@ -619,6 +619,14 @@ _DOCTOR_OPTS: tuple[_Opt, ...] = (
         metavar="PCT",
     ),
     _Opt(
+        ("--bench-fail-on",),
+        "阻断模式：all=所有类别退化阻断；deterministic=仅 mock sleep 等确定性类别阻断，"
+        "抖动敏感项只告警（CI 推荐，避免 shared runner 抖动误报）",
+        choices=("all", "deterministic"),
+        default=None,
+        metavar="MODE",
+    ),
+    _Opt(
         ("--bench-no-categories",),
         "禁用基线类别分组（需 --bench-compare），所有测试用 --bench-threshold 全局阈值",
         action="store_true",

@@ -152,8 +152,8 @@ CI benchmark job（`.github/workflows/ci.yml`）仅在 `push to main` 时触发�
 1. 运行 6 个基线测试文件（39 个测试，ubuntu 上跳过 `loader_build` 3 项），
    `--benchmark-min-rounds=20 --benchmark-warmup=on`
 2. 保存结果到 `.benchmarks/` （按平台 + Python 版本缓存）
-3. 调用 `fsp doctor --bench-compare --bench-threshold 25` 与历史最佳基准对比
-4. 退化超阈值则 exit 1 阻断 CI；系统性退化（机器抖动）不阻断
+3. 调用 `fsp doctor --bench-compare --bench-threshold 25 --bench-fail-on deterministic` 与历史最佳基准对比
+4. 仅确定性类别（mock sleep / fake 工具链）退化阻断；抖动敏感项与系统性抖动只告警，避免 shared runner 抖动误报
 
 ## 对比工具用法
 
@@ -163,8 +163,11 @@ CI benchmark job（`.github/workflows/ci.yml`）仅在 `push to main` 时触发�
 ### 基本用法
 
 ```bash
-# 默认：按类别阈值对比，未匹配类别用全局 25%
+# 默认：按类别阈值对比，未匹配类别用全局 25%（所有类别退化都阻断）
 uv run fsp doctor --bench-compare
+
+# CI 推荐：只有确定性类别阻断，抖动敏感项仅告警
+uv run fsp doctor --bench-compare --bench-fail-on deterministic
 
 # 自定义全局阈值（用于未匹配类别的测试）
 uv run fsp doctor --bench-compare --bench-threshold 20

@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 开发期目录集合统一到 `fspack.core.devdirs`，`fingerprint` / `recursive` / `icon` / `sync` 共享基础集合；ELF / Mach-O 依赖解析共用 `dep_analyzer.dispatch`
 - `.copier-answers.yml` 的 `min_python_version` 修正为 3.8；ruff 固定为 `0.16.8`，与 pre-commit 同步
 - 修复全部 Sphinx 告警（159 → 0）：统一中文全角括号与行内标记的空格、补齐列表/定义列表空行、消除 autodoc 重复目标；`make doc` 与 CI docs job 启用 `-W --keep-going`，ReadTheDocs 同步 `fail_on_warning: true`
+- 修复 benchmark gate 跨 runner 世代误报：系统性抖动改为统计「变慢 > 20%」的抖动敏感测试广度，不再只看超过类别阈值的少数项；重置 v3 基线缓存，并恢复 `.benchmarks` 隐藏目录 artifact 上传
+- benchmark CI 改用 `--bench-fail-on deterministic`：仅 mock sleep / fake 工具链等确定性类别阻断，抖动敏感项只告警，shared runner 抖动不再导致 CI 失败；本地仍可用 `all` 做全量对比
 
 ### Removed
 - 移除 `tox.ini`、`tox` / `tox-uv` 开发依赖与 `make tox`：多 Python 版本验证已由 CI 的 3.8–3.14 矩阵覆盖，不再维护第二套环境构建配置

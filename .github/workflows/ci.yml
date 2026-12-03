@@ -349,14 +349,15 @@ jobs:
         run: uv sync --frozen --extra test --python 3.13
 
       # 基线缓存：按平台 + Python 版本分组，避免硬件差异导致误报
-      # key 含 v2 后缀：rounds=10→20 调整后基线数据不兼容，用 v2 让旧缓存失效
+      # key 含版本后缀：v3 重置 2026-12 的旧基线（当时最佳值来自快约 2x 的
+      # runner 世代，跨世代比较会把整批抖动敏感测试误判为退化）。
       - name: Restore benchmark baseline
         uses: actions/cache@v5
         with:
           path: .benchmarks/
-          key: benchmark-ubuntu-3.13-v2-${{ github.run_id }}
+          key: benchmark-ubuntu-3.13-v3-${{ github.run_id }}
           restore-keys: |
-            benchmark-ubuntu-3.13-v2-
+            benchmark-ubuntu-3.13-v3-
 
       - name: Run benchmark tests
         run: |
@@ -370,7 +371,7 @@ jobs:
       # 与历史最佳基准对比（非上一次基线），median 超过最佳 25% 视为退化
       # 首次运行无历史基线时脚本输出"无 benchmark 结果可对比"并 exit 0
       - name: Compare against best baseline
-        run: uv run fsp doctor --bench-compare --bench-threshold 25
+        run: uv run fsp doctor --bench-compare --bench-threshold 25 --bench-fail-on deterministic
 
       # if-no-files-found=ignore：首次运行（v2 缓存未命中）无历史基线时
       # .benchmarks/ 可能为空，此为正常情况，不报 warning
@@ -381,4 +382,5 @@ jobs:
           name: benchmark-results
           path: .benchmarks/
           if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 30
