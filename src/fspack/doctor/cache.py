@@ -14,7 +14,7 @@ iter-148 扩展为多 cache 类型：
 - ``--stale`` 启用过期文件清理（旧版本 zip/tar/子目录），默认仅清理损坏文件
   （wheels 例外：``stale_deps``/``orphan_wheels`` 仍按 iter-139 既有行为清理）
 
-与 :func:`fspack.doctor.run_doctor_cache_check`（``fsp doctor --check-cache``）
+与 :func:`fspack.doctor.run_doctor_cache_check` （``fsp doctor --check-cache``）
 的差异：``fsp cache status`` 输出更详细（分组列出损坏/stale/orphan 具体文件名），
 不渲染为单行 :class:`CheckResult` 表格。
 """
@@ -98,9 +98,9 @@ def run_cache_clean(
 
     - 损坏文件（zip/tar 结构损坏、PE 头缺失、空文件）：``dry_run=False`` 时
       扫描期删除（扫描器带 ``delete_corrupt=True``）；``dry_run=True`` 只报告
-    - wheels 类型：``stale_deps``（引用缺失 wheel）+ ``orphan_wheels``（孤儿 wheel）
+    - wheels 类型：``stale_deps`` （引用缺失 wheel）+ ``orphan_wheels`` （孤儿 wheel）
       始终清理（iter-139 既有行为，与 ``include_stale`` 无关）
-    - 非 wheels 类型：``stale_files``（旧版本 zip/tar/子目录）仅在
+    - 非 wheels 类型：``stale_files`` （旧版本 zip/tar/子目录）仅在
       ``include_stale=True`` 时清理，默认保留（用户可能需要多版本切换）
     - 缺失文件（如 ccache 二进制未下载）无文件可删，不计入 ``total_cleaned``
     - ``dry_run=True``：仅扫描不删除，预览结果与实际清理一致（共享扫描入口）

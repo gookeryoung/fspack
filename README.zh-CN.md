@@ -193,19 +193,14 @@ gui = "myapp.gui:main"                       # 生成 gui.exe（无控制台窗�
 | Linux | python-build-standalone | `.deb` + `.tar.gz` |
 | macOS | python-build-standalone | `.pkg` + `.dmg` |
 
-Windows 目标支持任意构建机交叉编译（Linux/macOS 装 mingw-w64 即可 `fsp b --target windows`）；
-macOS/Linux 目标需在同平台构建机上构建（跨机请求会明确报错，`--dry-run` 预览不受限）。
-
-Windows 产物可在 **Win7 SP1** 上运行（Python 3.9–3.14）：fspack 自动注入 API shim
-或替换 Win7 重编译版 `python3XX.dll`，并输出全量兼容扫描报告。详见
-[分发指南](docs/user/distribution.md)。
+一次 `fsp b` 只产出一个目标，统一写入 `dist/`。版本下限、交叉编译规则与
+Win7 SP1 兼容支持详见 [分发指南](docs/user/distribution.md)。
 
 ## CI/CD 集成
 
 fspack 自身在 `git push v*.*.*` tag 时用各平台原生 runner 打包并发布到 GitHub
-Release（见 [release.yml](.github/workflows/release.yml)）。自己的项目可参照该
-workflow 搭建打包验证与 Release 发布流水线，完整方案见
-[CI/CD 集成指南](docs/dev/integration.md)。
+Release；自己的项目可参照 [CI/CD 集成指南](docs/dev/integration.md) 搭建打包验证
+与发布流水线。
 
 ## 产物布局
 

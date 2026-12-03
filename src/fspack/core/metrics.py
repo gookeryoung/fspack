@@ -1,7 +1,7 @@
 """构建阶段度量数据结构（无渲染依赖）.
 
 ``StageRecord`` / ``StageRecorder`` 只做「计时 + 指标累加 + 快照」，不涉及
-rich/console 渲染。把它们与 :mod:`fspack.ui.progress`（进度条、汇总表格等展示层）
+rich/console 渲染。把它们与 :mod:`fspack.ui.progress` （进度条、汇总表格等展示层）
 分开，构建各子系统（wheels / runtime / pyc / nuitka …）即可只依赖本模块，
 避免为了一个类型标注把 rich 拉进 import 链。
 """

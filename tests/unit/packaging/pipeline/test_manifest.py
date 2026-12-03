@@ -21,7 +21,7 @@ from typing import Any
 
 import pytest
 
-from fspack.config import AppType, BuildOptions, MirrorConfig, ProjectInfo
+from fspack.config import BuildOptions, MirrorConfig, ProjectInfo
 from fspack.core.platform import Platform
 from fspack.packaging import manifest as _manifest_mod
 from fspack.packaging.manifest import (
@@ -38,20 +38,7 @@ from fspack.packaging.manifest import (
     print_manifest_diff,
 )
 from fspack.packaging.pipeline import executor
-
-
-def _make_info(tmp_path: Path, name: str = "app", version: str = "1.0") -> ProjectInfo:
-    """构造最小 ProjectInfo 用于 manifest 测试."""
-    return ProjectInfo(
-        name=name,
-        version=version,
-        src_dir=tmp_path,
-        entry_module=name,
-        entry_file=tmp_path / f"{name}.py",
-        app_type=AppType.CLI,
-        dependencies=(),
-        py_version="3.11.9",
-    )
+from tests._projects import make_info
 
 
 def _make_dist_tree(dist: Path) -> dict[str, bytes]:
@@ -81,7 +68,7 @@ def _make_dist_tree(dist: Path) -> dict[str, bytes]:
 def test_collect_manifest_categories_and_summary(tmp_path: Path) -> None:
     """collect_manifest 应正确分类各子目录并汇总总大小/文件数."""
     dist = tmp_path / "dist"
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
     files = _make_dist_tree(dist)
 
     data = collect_manifest(dist, info)
@@ -121,7 +108,7 @@ def test_collect_manifest_categories_and_summary(tmp_path: Path) -> None:
 def test_generate_manifest_writes_json_and_skips_self(tmp_path: Path) -> None:
     """generate_manifest 写 JSON 到 release/，且下次 collect 跳过自身."""
     dist = tmp_path / "dist"
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
     _make_dist_tree(dist)
 
     out = generate_manifest(dist, info, Platform.WINDOWS)
@@ -145,7 +132,7 @@ def test_collect_manifest_empty_dist_returns_no_entries(tmp_path: Path) -> None:
     """空 dist 目录（无文件）应返回空 entries、total_files=0 不崩溃."""
     dist = tmp_path / "dist"
     dist.mkdir()
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
 
     data = collect_manifest(dist, info)
 
@@ -157,7 +144,7 @@ def test_collect_manifest_empty_dist_returns_no_entries(tmp_path: Path) -> None:
 @pytest.mark.parametrize("marker", [".build_ok", ".build_failed"])
 def test_manifest_excludes_only_root_build_status(tmp_path: Path, marker: str) -> None:
     dist = tmp_path / "dist"
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
     _make_dist_tree(dist)
     (dist / "src" / marker).write_bytes(b"user data")
     (dist / f"{marker}.data").write_bytes(b"runtime data")
@@ -488,7 +475,7 @@ def report_pipeline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
 
-    monkeypatch.setattr(executor, "resolve_project_info", lambda *a: _make_info(tmp_path))
+    monkeypatch.setattr(executor, "resolve_project_info", lambda *a: make_info(tmp_path))
     monkeypatch.setattr(executor, "_detect_frontends", lambda *a: [])
     monkeypatch.setattr(executor, "_prepare_runtime", lambda *a: dist / "site-packages")
     monkeypatch.setattr(executor, "_analyze_dependencies", lambda *a: None)
@@ -688,7 +675,7 @@ def test_pipeline_report_flags_without_win7_scan(
 def test_manifest_hash_memo_reuses_unchanged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """二次收集时未变化文件不再读盘计算 SHA256（备忘录命中）."""
     dist = tmp_path / "dist"
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
     _make_dist_tree(dist)
     first = collect_manifest(dist, info)
     assert (dist / "build" / "action-manifest-hashes.json").is_file()
@@ -705,7 +692,7 @@ def test_manifest_hash_memo_reuses_unchanged(tmp_path: Path, monkeypatch: pytest
 def test_manifest_hash_memo_recomputes_changed(tmp_path: Path) -> None:
     """size/mtime 变化的文件重新计算哈希（备忘录按键失配重算）."""
     dist = tmp_path / "dist"
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
     _make_dist_tree(dist)
     collect_manifest(dist, info)
     target = dist / "src" / "app" / "main.py"
@@ -719,7 +706,7 @@ def test_manifest_hash_memo_recomputes_changed(tmp_path: Path) -> None:
 def test_manifest_hash_memo_matches_full_recompute(tmp_path: Path) -> None:
     """缓存口径与全量重算结果逐条一致（审计可交叉验证）."""
     dist = tmp_path / "dist"
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
     _make_dist_tree(dist)
     collect_manifest(dist, info)
     (dist / "src" / "app" / "main.py").write_bytes(b"changed-content")
@@ -733,7 +720,7 @@ def test_manifest_hash_memo_matches_full_recompute(tmp_path: Path) -> None:
 def test_manifest_hash_memo_corrupt_falls_back(tmp_path: Path) -> None:
     """备忘录损坏时退化为全量重算，结果仍正确."""
     dist = tmp_path / "dist"
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
     _make_dist_tree(dist)
     baseline = collect_manifest(dist, info, reuse_hashes=False)
     (dist / "build" / "action-manifest-hashes.json").write_text("{bad", encoding="utf-8")
@@ -745,7 +732,7 @@ def test_manifest_hash_memo_corrupt_falls_back(tmp_path: Path) -> None:
 def test_manifest_hash_memo_disabled_hashes_everything(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """reuse_hashes=False 时逐个重算（开关用于审计/测试对比）."""
     dist = tmp_path / "dist"
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
     _make_dist_tree(dist)
     calls: list[Path] = []
     real = _manifest_mod._sha256_file

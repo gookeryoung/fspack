@@ -1,5 +1,5 @@
 API 参考
-=======
+========
 
 顶层模块
 --------
@@ -46,6 +46,7 @@ config 子包
    :members:
    :undoc-members:
    :show-inheritance:
+   :no-index:
 
 .. automodule:: fspack.config.models
    :members:
@@ -84,6 +85,7 @@ packaging 子包
    :members:
    :undoc-members:
    :show-inheritance:
+   :no-index:
 
 .. automodule:: fspack.packaging.loader.source
    :members:
@@ -99,6 +101,7 @@ packaging 子包
    :members:
    :undoc-members:
    :show-inheritance:
+   :no-index:
 
 .. automodule:: fspack.packaging.installer.nsis
    :members:
@@ -212,6 +215,7 @@ slim 子包
    :members:
    :undoc-members:
    :show-inheritance:
+   :no-index:
 
 .. automodule:: fspack.slim.base
    :members:

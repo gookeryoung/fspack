@@ -111,7 +111,7 @@ def _slim_extract(
       但仍应用剥离规则）——用于源码仅 ``import <top_pkg>`` 顶层导入、AST 未
       收集到子模块使用信息的场景
 
-    ``slim_rules``（用户自定义 glob 规则）优先级高于 spec 自动分类：
+    ``slim_rules`` （用户自定义 glob 规则）优先级高于 spec 自动分类：
 
     - ``include`` 匹配的条目始终保留（覆盖 spec 的 ``exclude`` 判定）
     - ``exclude`` 匹配的条目始终剥离（覆盖 spec 的 ``shared``/``submodule`` 判定）
@@ -299,7 +299,7 @@ def slim_unpack(  # noqa: PLR0913
 ) -> int:
     """按子模块 import 分析选择性解压给定 wheel 列表（白名单制）。
 
-    - 合并 ``submodule_usage``（AST 收集）与 ``keep_modules``（用户显式指定）
+    - 合并 ``submodule_usage`` （AST 收集）与 ``keep_modules`` （用户显式指定）
       构建每个包的保留集合；按包对应的 ``SlimSpec`` 归一化子模块名
       （Qt 库为 ``QtCore`` → ``Core``）
     - 各 ``SlimSpec`` 的 :meth:`SlimSpec.expand_closure` 自动扩展依赖闭包

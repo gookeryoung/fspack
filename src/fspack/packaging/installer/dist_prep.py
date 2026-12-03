@@ -45,7 +45,7 @@ def _prepare_dist(req: ReleaseRequest, target: Platform) -> tuple[Path, ProjectI
     跳过 build 的两种情况：
 
     - ``req.no_build=True``：用户显式声明 dist 已就绪，dist 目录缺失时报错
-    - ``req.no_build=False``（默认）：dist 存在且可执行文件就绪时复用，避免 ``fsp b``
+    - ``req.no_build=False`` （默认）：dist 存在且可执行文件就绪时复用，避免 ``fsp b``
       后 ``fsp p`` 重复构建（尤其 Nuitka 编译耗时较长）；dist 或可执行文件缺失时
       调用 :func:`build` 重建，并透传 ``[tool.fspack]`` 配置的构建默认值
 
@@ -226,7 +226,7 @@ def _make_staged_archive(  # noqa: PLR0913
         dist_dir: 待打包的 dist 目录
         release_dir: 归档输出目录（同时用作 staging 父目录）
         base: 归档基础名与内顶层目录名（如 ``<name>-<version>-<py_tag>-<platform>-<arch>-slim``）
-        fmt: ``shutil.make_archive`` 格式，``"gztar"``（tar.gz）或 ``"zip"``
+        fmt: ``shutil.make_archive`` 格式，``"gztar"`` （tar.gz）或 ``"zip"``
         keep_staging: 打包后保留 staging 目录（供后续格式复用，消除重复全量
             copytree；调用方须在最后一个复用格式完成后清理）
         reuse_staging: 复用已存在的 staging 目录（跳过 copytree）；staging 不存在

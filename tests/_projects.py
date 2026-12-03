@@ -1,8 +1,9 @@
 """测试用工程 fixture 工厂.
 
-集中构造「最小可解析工程」的 ``pyproject.toml`` + 入口脚本，替代各测试
-文件里逐字复制的同一段模板。只归并真正重复的形态（最小工程、带依赖、
-带 ``[tool.fspack]``、多入口、doctor 富示例复制）；**故意构造异常输入**
+集中构造「最小可解析工程」的 ``pyproject.toml`` + 入口脚本，以及最小
+:class:`ProjectInfo` / ``dist/`` 目录，替代各测试文件里逐字复制的同一段模板。
+只归并真正重复的形态（最小工程、带依赖、带 ``[tool.fspack]``、多入口、
+doctor 富示例复制、安装器测试 dist）；**故意构造异常输入**
 的用例（非法 TOML、非 UTF-8 字节、字段类型错误、缺 ``[project]`` 等）
 保留在测试内联，工厂不做兜底，以免掩盖被测的容错分支。
 """
@@ -13,6 +14,7 @@ import shutil
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from fspack.config import AppType, ProjectInfo
 from fspack.templates import get_template
 
 # 最小入口脚本：可被 ``detect_entry`` 识别且 ``def main`` 可调用
@@ -85,3 +87,40 @@ def copy_doctor_project(template_id: str, destination: Path) -> Path:
         ignore=shutil.ignore_patterns("dist", "__pycache__"),
     )
     return destination
+
+
+def make_info(  # noqa: PLR0913
+    root: Path,
+    *,
+    name: str = "app",
+    version: str = "1.0",
+    app_type: AppType = AppType.CLI,
+    py_version: str = "3.11.9",
+    dependencies: Sequence[str] = (),
+) -> ProjectInfo:
+    """构造最小 :class:`ProjectInfo`（不落盘，路径仅用于产物命名/定位断言）."""
+    return ProjectInfo(
+        name=name,
+        version=version,
+        src_dir=root,
+        entry_module=name,
+        entry_file=root / f"{name}.py",
+        app_type=app_type,
+        dependencies=tuple(dependencies),
+        py_version=py_version,
+    )
+
+
+def make_dist(root: Path, *, name: str = "app") -> Path:
+    """构造最小 dist 目录（含 exe + src/<name>.py + release/ 残留）."""
+    dist = root / "dist"
+    dist.mkdir()
+    (dist / name).write_bytes(b"#!/bin/sh\nexit 0\n")
+    (dist / name).chmod(0o755)
+    src = dist / "src"
+    src.mkdir()
+    (src / f"{name}.py").write_text("def main():\n    pass\n", encoding="utf-8")
+    release = dist / "release"
+    release.mkdir()
+    (release / "stale.deb").write_bytes(b"stale")
+    return dist

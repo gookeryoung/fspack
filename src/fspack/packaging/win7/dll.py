@@ -5,7 +5,7 @@
 可行方案是用 adang1345 重编译版（上游仓库 PythonWin7，现更名 PythonVista）
 替换运行时组件，patch 版本须与官方 embed 完全一致。
 
-**整套组件同源替换**（而非仅替换 python3XX.dll）：重编译版与官方 embed 构建工具链
+**整套组件同源替换** （而非仅替换 python3XX.dll）：重编译版与官方 embed 构建工具链
 不同（所有 pyd 体积均不同），官方 ``_ctypes.pyd``/``libffi-8.dll`` 与重编译版
 dll 混搭时 ``import ctypes`` 即访问冲突（0xC0000005，Win10/11 同样崩溃，实测
 3.13/3.14 均复现）。因此从 win7 embed zip 提取**全部成员**覆盖 runtime，
@@ -92,7 +92,7 @@ WIN7_BCRYPTPRIMITIVES_SHIM_PATH = resource_path("runtime", "bcryptprimitives.dll
 
 # api-ms-win-core-synch-l1-2-0 shim（随 fspack 分发，源自 cndb 项目的 stub.c）。
 # 解决 Rust wheel（pydantic-core 等）和 Python 3.9+ embed runtime 静态导入
-# WaitOnAddress / WakeByAddress*（Win8+ API set）导致 Win7 无法加载的问题。
+# WaitOnAddress / WakeByAddress* （Win8+ API set）导致 Win7 无法加载的问题。
 # shim 源码见 resources/runtime/api-ms-win-core-synch-l1-2-0.c，通过
 # CONDITION_VARIABLE polyfill 实现 WaitOnAddress，并把 Sleep/SleepEx 转发
 # 到 kernel32（Python embed runtime 也经此 DLL 解析 Sleep）。
@@ -111,9 +111,9 @@ WIN7_SYSTEM_SHIMS: dict[str, Path] = {
 def inject_win7_shims(dest_dir: Path, *, shims: dict[str, Path] | None = None) -> tuple[str, ...]:
     """把 Win7 兼容 shim DLL 复制到 dest_dir，返回本次注入的文件名元组.
 
-    默认注入全部 :data:`WIN7_SYSTEM_SHIMS`（3 个已知 shim）；传 ``shims`` 可
+    默认注入全部 :data:`WIN7_SYSTEM_SHIMS` （3 个已知 shim）；传 ``shims`` 可
     只注入指定子集。DLL 已存在于 dest_dir 时跳过（幂等）；源文件缺失时抛
-    :class:`FileNotFoundError`（硬错误，阻断构建）。
+    :class:`FileNotFoundError` （硬错误，阻断构建）。
 
     **注入位置约定：** 应传入 ``dist/runtime/`` 目录，而非 dist 根。fspack
     loader 在启动时调用 ``SetDllDirectoryW(runtime_dir)`` 把 DLL 搜索路径
@@ -220,7 +220,7 @@ def _dll_member_version(archive_path: Path) -> str:
 def download_win7_embed(version: str, cache_dir: Path, *, stage: StageRecorder | None = None) -> Path:
     """按清单 sha256 下载 win7 embed zip 到缓存目录，已缓存且哈希匹配则复用.
 
-    版本未收录清单时抛 :class:`Win7DllError`（防止下载不可信的未知版本）。
+    版本未收录清单时抛 :class:`Win7DllError` （防止下载不可信的未知版本）。
     自由线程版本（``t`` 后缀）显式拒绝：上游未发布 t 变体重编译版，
     free-threaded build 仅支持 Win10+ 目标。
     """
@@ -247,7 +247,7 @@ def extract_win7_dll(zip_path: Path, dest_dir: Path, version: str) -> Path:
     整套组件同源覆盖（dll/pyd/exe/运行时 DLL）：仅替换 python3XX.dll 会与官方
     embed 的 ``_ctypes.pyd``/``libffi-8.dll`` 等组件工具链不匹配（ABI 不兼容，
     ``import ctypes`` 即访问冲突）。zip 内无 python3XX.dll 或 zip 损坏时抛
-    :class:`Win7DllError`（损坏时删除缓存）。
+    :class:`Win7DllError` （损坏时删除缓存）。
     """
     try:
         extract_zip_safe(zip_path, dest_dir, label="win7 embed zip")

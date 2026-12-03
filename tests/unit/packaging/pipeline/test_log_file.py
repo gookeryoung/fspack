@@ -29,6 +29,7 @@ from fspack.packaging.log_file import (
     teardown_log_file,
 )
 from tests._projects import write_project
+from tests._stubs import recording_build
 
 # ---- LogFormat 枚举 ----
 
@@ -435,37 +436,11 @@ def test_setup_log_file_keeps_verbose_root_level(tmp_path: Path) -> None:
 # ---- CLI 层 --log-file/--log-format 透传 ----
 
 
-def _make_minimal_project(tmp_path: Path) -> Path:
-    """创建最小可解析项目."""
-    return write_project(tmp_path)
-
-
 def test_cli_build_log_file_passed_to_build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """``fsp b --log-file <path>`` 透传 log_file 路径给 build()."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     log_path = tmp_path / "build.log"
-    captured: dict[str, Any] = {}
-
-    def fake_build(  # noqa: PLR0913
-        project: Path,
-        mirror: object = None,
-        py_version: str | None = None,
-        dist_dir: Path | None = None,
-        embed_cache: Path | None = None,
-        target: object = None,
-        options: object = None,
-        extra_index_urls: tuple[str, ...] = (),
-        find_links: tuple[str, ...] = (),
-        dry_run: bool = False,
-        log_file: Path | None = None,
-        log_format: object = None,
-        profile: bool = False,
-        profile_out: Path | None = None,
-        profile_compare: str | None = None,
-        auto_clean: bool = False,
-    ) -> None:
-        captured["log_file"] = log_file
-        captured["log_format"] = log_format
+    captured, fake_build = recording_build()
 
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--log-file", str(log_path)])
@@ -475,30 +450,9 @@ def test_cli_build_log_file_passed_to_build(tmp_path: Path, monkeypatch: pytest.
 
 def test_cli_build_log_format_json_passed_to_build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """``fsp b --log-file <path> --log-format json`` 透传 JSON 格式."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     log_path = tmp_path / "build.log"
-    captured: dict[str, Any] = {}
-
-    def fake_build(  # noqa: PLR0913
-        project: Path,
-        mirror: object = None,
-        py_version: str | None = None,
-        dist_dir: Path | None = None,
-        embed_cache: Path | None = None,
-        target: object = None,
-        options: object = None,
-        extra_index_urls: tuple[str, ...] = (),
-        find_links: tuple[str, ...] = (),
-        dry_run: bool = False,
-        log_file: Path | None = None,
-        log_format: object = None,
-        profile: bool = False,
-        profile_out: Path | None = None,
-        profile_compare: str | None = None,
-        auto_clean: bool = False,
-    ) -> None:
-        captured["log_file"] = log_file
-        captured["log_format"] = log_format
+    captured, fake_build = recording_build()
 
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--log-file", str(log_path), "--log-format", "json"])
@@ -508,31 +462,10 @@ def test_cli_build_log_format_json_passed_to_build(tmp_path: Path, monkeypatch: 
 
 def test_cli_build_without_log_file_passes_none(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """非 CI 且未指定 --log-file 时 log_file=None."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     for name in ("CI", "GITHUB_ACTIONS", "GITLAB_CI", "BUILD_NUMBER", "TF_BUILD"):
         monkeypatch.delenv(name, raising=False)
-    captured: dict[str, Any] = {}
-
-    def fake_build(  # noqa: PLR0913
-        project: Path,
-        mirror: object = None,
-        py_version: str | None = None,
-        dist_dir: Path | None = None,
-        embed_cache: Path | None = None,
-        target: object = None,
-        options: object = None,
-        extra_index_urls: tuple[str, ...] = (),
-        find_links: tuple[str, ...] = (),
-        dry_run: bool = False,
-        log_file: Path | None = None,
-        log_format: object = None,
-        profile: bool = False,
-        profile_out: Path | None = None,
-        profile_compare: str | None = None,
-        auto_clean: bool = False,
-    ) -> None:
-        captured["log_file"] = log_file
-        captured["log_format"] = log_format
+    captured, fake_build = recording_build()
 
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
@@ -542,29 +475,9 @@ def test_cli_build_without_log_file_passes_none(tmp_path: Path, monkeypatch: pyt
 
 def test_cli_build_ci_enables_log_file_by_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """CI 环境下未显式指定 --log-file 时默认写入 <项目>/.fspack/build.log."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     monkeypatch.setenv("CI", "true")
-    captured: dict[str, Any] = {}
-
-    def fake_build(  # noqa: PLR0913
-        project: Path,
-        mirror: object = None,
-        py_version: str | None = None,
-        dist_dir: Path | None = None,
-        embed_cache: Path | None = None,
-        target: object = None,
-        options: object = None,
-        extra_index_urls: tuple[str, ...] = (),
-        find_links: tuple[str, ...] = (),
-        dry_run: bool = False,
-        log_file: Path | None = None,
-        log_format: object = None,
-        profile: bool = False,
-        profile_out: Path | None = None,
-        profile_compare: str | None = None,
-        auto_clean: bool = False,
-    ) -> None:
-        captured["log_file"] = log_file
+    captured, fake_build = recording_build()
 
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
@@ -573,29 +486,9 @@ def test_cli_build_ci_enables_log_file_by_default(tmp_path: Path, monkeypatch: p
 
 def test_cli_build_no_log_file_disables_ci_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """``--no-log-file`` 可关闭 CI 自动日志文件."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     monkeypatch.setenv("CI", "true")
-    captured: dict[str, Any] = {}
-
-    def fake_build(  # noqa: PLR0913
-        project: Path,
-        mirror: object = None,
-        py_version: str | None = None,
-        dist_dir: Path | None = None,
-        embed_cache: Path | None = None,
-        target: object = None,
-        options: object = None,
-        extra_index_urls: tuple[str, ...] = (),
-        find_links: tuple[str, ...] = (),
-        dry_run: bool = False,
-        log_file: Path | None = None,
-        log_format: object = None,
-        profile: bool = False,
-        profile_out: Path | None = None,
-        profile_compare: str | None = None,
-        auto_clean: bool = False,
-    ) -> None:
-        captured["log_file"] = log_file
+    captured, fake_build = recording_build()
 
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--no-log-file"])
@@ -604,7 +497,7 @@ def test_cli_build_no_log_file_disables_ci_default(tmp_path: Path, monkeypatch: 
 
 def test_cli_build_log_format_invalid_rejected(tmp_path: Path) -> None:
     """``--log-format xml`` 被 argparse choices 拒绝."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     with pytest.raises(SystemExit):
         cli.main(["b", str(tmp_path), "--log-format", "xml"])
 

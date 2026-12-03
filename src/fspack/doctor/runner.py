@@ -5,7 +5,7 @@
 ``run_doctor_cache_check`` 执行缓存完整性检查并渲染结果。
 
 内部调用的 ``_check_*`` 函数通过本模块全局名字解析——拦截 ``run_doctor``
-内部调用的 monkeypatch 请 patch ``fspack.doctor.runner._check_*``（定义所在
+内部调用的 monkeypatch 请 patch ``fspack.doctor.runner._check_*`` （定义所在
 模块）；patch ``fspack.doctor.shutil.which``/``subprocess.Popen`` 等标准库
 模块属性仍全局生效。
 """

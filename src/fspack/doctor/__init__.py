@@ -1,11 +1,11 @@
 """``fsp doctor`` 环境诊断子包.
 
-facade 子包：编排 :mod:`fspack.doctor.envs`（环境信息检查）、
-:mod:`fspack.doctor.tools`（工具版本检查）、:mod:`fspack.doctor.report`
-（报告渲染）、:mod:`fspack.doctor.templates`（模板构建测试与基准）、
-:mod:`fspack.doctor.bench`（基准剖析日志聚合落盘与历史对比）、:mod:`fspack.doctor.cache`
-（wheel 缓存健康扫描与清理）、:mod:`fspack.doctor.cache_contents`（压缩包
-缓存内容盘点）、:mod:`fspack.doctor.runner`（诊断编排入口）
+facade 子包：编排 :mod:`fspack.doctor.envs` （环境信息检查）、
+:mod:`fspack.doctor.tools` （工具版本检查）、:mod:`fspack.doctor.report`
+（报告渲染）、:mod:`fspack.doctor.templates` （模板构建测试与基准）、
+:mod:`fspack.doctor.bench` （基准剖析日志聚合落盘与历史对比）、:mod:`fspack.doctor.cache`
+（wheel 缓存健康扫描与清理）、:mod:`fspack.doctor.cache_contents` （压缩包
+缓存内容盘点）、:mod:`fspack.doctor.runner` （诊断编排入口）
 完成环境诊断。
 
 检查 fspack 打包所需工具的可用性与版本，显示 Python 版本、平台、镜像源

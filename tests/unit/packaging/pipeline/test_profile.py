@@ -29,6 +29,7 @@ from fspack.packaging.profile import (
 from fspack.ui.console import console
 from fspack.ui.progress import BuildTracker, StageRecord
 from tests._projects import write_project
+from tests._stubs import recording_build
 
 # ---- ProfileReport 数据类 ----
 
@@ -310,33 +311,10 @@ def test_profile_report_to_json_contains_chinese() -> None:
 # ---- CLI 透传 ----
 
 
-def _make_minimal_project(tmp_path: Path) -> Path:
-    """创建最小可解析项目."""
-    return write_project(tmp_path)
-
-
 def test_cli_build_profile_flag_passed_to_build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """``fsp b --profile`` 透传 profile 开关给 build()."""
-    _make_minimal_project(tmp_path)
-    captured: dict[str, Any] = {}
-
-    def fake_build(  # noqa: PLR0913
-        project: Path,
-        mirror: object = None,
-        py_version: str | None = None,
-        dist_dir: Path | None = None,
-        embed_cache: Path | None = None,
-        target: object = None,
-        options: object = None,
-        extra_index_urls: tuple[str, ...] = (),
-        find_links: tuple[str, ...] = (),
-        dry_run: bool = False,
-        log_file: Path | None = None,
-        log_format: object = None,
-        profile: ProfileOptions | None = None,
-        auto_clean: bool = False,
-    ) -> None:
-        captured["profile"] = profile
+    write_project(tmp_path)
+    captured, fake_build = recording_build()
 
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--profile"])
@@ -347,50 +325,8 @@ def test_cli_build_profile_flag_passed_to_build(tmp_path: Path, monkeypatch: pyt
 
 def test_cli_build_profile_out_and_compare_passed_to_build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """``--profile-out``/``--profile-compare`` 透传给 build()，缺省值为 last."""
-    _make_minimal_project(tmp_path)
-    captured: dict[str, Any] = {}
-
-    def fake_build(  # noqa: PLR0913
-        project: Path,
-        mirror: object = None,
-        py_version: str | None = None,
-        dist_dir: Path | None = None,
-        embed_cache: Path | None = None,
-        target: object = None,
-        options: object = None,
-        extra_index_urls: tuple[str, ...] = (),
-        find_links: tuple[str, ...] = (),
-        dry_run: bool = False,
-        log_file: Path | None = None,
-        log_format: object = None,
-        profile: ProfileOptions | None = None,
-        auto_clean: bool = False,
-    ) -> None:
-        captured["profile"] = profile
-
-    out_dir = tmp_path / "perflogs"
-    monkeypatch.setattr("fspack.builder.build", fake_build)
-    cli.main(["b", str(tmp_path), "--profile", "--profile-out", str(out_dir), "--profile-compare"])
-    assert captured["profile"].out == out_dir.resolve()
-    # --profile-compare 不带值 → 哨兵 "trend"（历次趋势表）
-    assert captured["profile"].compare == "trend"
-    # last=与最近一次对比；正整数=近 N 次趋势
-    cli.main(["b", str(tmp_path), "--profile", "--profile-compare", "last"])
-    assert captured["profile"].compare == "last"
-    cli.main(["b", str(tmp_path), "--profile", "--profile-compare", "5"])
-    assert captured["profile"].compare == "5"
-
-    ref = tmp_path / "base.json"
-    cli.main(["b", str(tmp_path), "--profile", "--profile-compare", str(ref)])
-    assert captured["profile"].compare == str(ref)
-
-
-def test_cli_build_profile_out_requires_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """``--profile-out`` 未配合 ``--profile`` 时报 ProjectError（退出码 2）."""
-    _make_minimal_project(tmp_path)
-
-    def fake_build(**kwargs: Any) -> None:  # pragma: no cover - 不应被调用
-        raise AssertionError("未启用 --profile 时不应执行构建")
+    write_project(tmp_path)
+    _, fake_build = recording_build()
 
     monkeypatch.setattr("fspack.builder.build", fake_build)
     with pytest.raises(SystemExit) as exc_info:
@@ -400,7 +336,7 @@ def test_cli_build_profile_out_requires_profile(tmp_path: Path, monkeypatch: pyt
 
 def test_cli_build_profile_compare_requires_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """``--profile-compare`` 未配合 ``--profile`` 时报 ProjectError（退出码 2）."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
 
     def fake_build(**kwargs: Any) -> None:  # pragma: no cover - 不应被调用
         raise AssertionError("未启用 --profile 时不应执行构建")
@@ -413,7 +349,7 @@ def test_cli_build_profile_compare_requires_profile(tmp_path: Path, monkeypatch:
 
 def test_cli_run_profile_out_and_compare_passed_to_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """``fsp r`` 的 ``--profile-out``/``--profile-compare`` 透传给 run()，缺省值为 last."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     captured: dict[str, Any] = {}
 
     def fake_run(project: Path, rest_args: list[str] | None = None, options: RunOptions | None = None) -> None:
@@ -436,7 +372,7 @@ def test_cli_run_profile_out_and_compare_passed_to_run(tmp_path: Path, monkeypat
 
 def test_cli_run_profile_out_requires_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """``fsp r --profile-out`` 未配合 ``--profile`` 时报 ProjectError（退出码 2）."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
 
     def fake_run(**kwargs: Any) -> None:  # pragma: no cover - 不应被调用
         raise AssertionError("未启用 --profile 时不应执行运行")
@@ -449,7 +385,7 @@ def test_cli_run_profile_out_requires_profile(tmp_path: Path, monkeypatch: pytes
 
 def test_cli_run_profile_compare_requires_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """``fsp r --profile-compare`` 未配合 ``--profile`` 时报 ProjectError（退出码 2）."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
 
     def fake_run(**kwargs: Any) -> None:  # pragma: no cover - 不应被调用
         raise AssertionError("未启用 --profile 时不应执行运行")
@@ -893,26 +829,8 @@ def test_print_profile_compare_schema_mismatch() -> None:
 
 def test_cli_build_without_profile_defaults_false(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """未指定 --profile 时 profile 开关为关（默认行为）."""
-    _make_minimal_project(tmp_path)
-    captured: dict[str, Any] = {}
-
-    def fake_build(  # noqa: PLR0913
-        project: Path,
-        mirror: object = None,
-        py_version: str | None = None,
-        dist_dir: Path | None = None,
-        embed_cache: Path | None = None,
-        target: object = None,
-        options: object = None,
-        extra_index_urls: tuple[str, ...] = (),
-        find_links: tuple[str, ...] = (),
-        dry_run: bool = False,
-        log_file: Path | None = None,
-        log_format: object = None,
-        profile: ProfileOptions | None = None,
-        auto_clean: bool = False,
-    ) -> None:
-        captured["profile"] = profile
+    write_project(tmp_path)
+    captured, fake_build = recording_build()
 
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])

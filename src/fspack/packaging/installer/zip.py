@@ -5,7 +5,7 @@
 
 zip 跨平台解压即用，无需安装。依赖 :mod:`fspack.packaging.installer.base` 提供
 ``_run_stage``；:mod:`fspack.packaging.installer.dist_prep` 提供
-``_prepare_dist``/``_check_exe``/``_release_base``/``_make_staged_archive``（zip 打包）。
+``_prepare_dist``/``_check_exe``/``_release_base``/``_make_staged_archive`` （zip 打包）。
 """
 
 from __future__ import annotations

@@ -396,7 +396,7 @@ class LinuxLoader(LoaderCompiler):
     ) -> list[str]:
         """构造 gcc 编译命令，链接 libdl + 设置 runtime 库搜索 RPATH.
 
-        ``--disable-new-dtags`` 生成老式 ``DT_RPATH``（而非 ``DT_RUNPATH``）：
+        ``--disable-new-dtags`` 生成老式 ``DT_RPATH`` （而非 ``DT_RUNPATH``）：
         RPATH 对进程内**所有**动态加载生效（RUNPATH 仅作用于 exe 直接 NEEDED），
         之后 Python import 机制 dlopen 的 C 扩展（如 ``_tkinter.so``）解析
         NEEDED（``libtcl9.0.so`` 等）时同样搜索该目录。``$ORIGIN`` 由 ld.so
@@ -420,9 +420,9 @@ class MacLoader(LoaderCompiler):
     与 LinuxLoader 结构相似：用 ``dlopen`` 加载 libpython，``setenv PYTHONHOME``
     指向 ``runtime/python``，调用 ``Py_BytesMain`` 运行入口脚本。差异：
 
-    - 编译器用 ``clang``（macOS 默认，Xcode Command Line Tools 提供）
-    - libpython 后缀为 ``.dylib``（Mach-O 动态库）
-    - 不需 ``-ldl``（dlopen 在 libSystem.B.dylib，clang 默认链接）
+    - 编译器用 ``clang`` （macOS 默认，Xcode Command Line Tools 提供）
+    - libpython 后缀为 ``.dylib`` （Mach-O 动态库）
+    - 不需 ``-ldl`` （dlopen 在 libSystem.B.dylib，clang 默认链接）
     - C 源码用 ``_NSGetExecutablePath`` 取可执行路径（macOS 无 /proc/self/exe）
     - 不支持 icon 资源嵌入（Mach-O 无类似 windres 的 COFF 资源机制）
     """
@@ -466,14 +466,17 @@ def generate_loader_source(
     """生成 C loader 源码。
 
     py_xy: 形如 python311 的版本前缀。
+
     platform: 目标平台，决定加载 DLL（Windows）/ .so（Linux）/ .dylib（macOS）。
+
     splash: 注入 splash 启动画面（仅 Windows；Linux/macOS 忽略，保持源码不变）。
         画面显示应用名，进程内出现首个可见窗口（GUI 通用）、wrapper 事件通知
         （WEB server 启动）或 30s 超时后自动关闭。
+
     splash_title: splash 显示的应用名（splash=True 时生效，经 C 转义嵌入源码）。
 
     入口脚本路径在运行时从 ``<exe_dir>/<exe_basename>.entry`` 读取（多入口），
-    回退 ``<exe_dir>/.entry``（单入口）；构建时由 build 写入对应入口文件。
+    回退 ``<exe_dir>/.entry`` （单入口）；构建时由 build 写入对应入口文件。
     loader 源码依赖 ``(py_xy, app_type, platform)`` 与 splash 配置缓存复用——
     splash 标题嵌入源码，不同应用名自然产生不同缓存键。
     """

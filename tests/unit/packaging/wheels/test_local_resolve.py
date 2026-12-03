@@ -272,3 +272,39 @@ def test_run_pip_download_require_hashes_skips_fast_path(tmp_path: Path, monkeyp
     )
     result = _run_pip_download(["numpy"], _ctx(cache), require_hashes=True)
     assert result.args == ["online"]
+
+
+def test_resolve_with_uv_offline_command_and_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """本地离线解析：命令含 --no-index/find-links，UV_CACHE_DIR 指向 fspack 缓存."""
+    cache = tmp_path / "cache"
+    ctx = _ctx(tmp_path, find_links=[str(tmp_path / "links")])
+    calls: list[tuple[list[str], dict[str, Any]]] = []
+
+    def fake_run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        calls.append((cmd, kwargs))
+        return subprocess.CompletedProcess(cmd, 0, stdout="numpy==2.1.0\n", stderr="")
+
+    monkeypatch.setattr("fspack.packaging.wheels.uv_bridge.subprocess.run", fake_run)
+    output = local_cache._resolve_with_uv_offline(ctx, ["numpy>=1"], cache_dir=cache)
+
+    assert output == "numpy==2.1.0\n"
+    cmd, kwargs = calls[0]
+    assert cmd[1:4] == ["pip", "compile", "--python-version"]
+    assert "--no-index" in cmd
+    assert cmd.count("--find-links") == 2
+    assert kwargs["env"]["UV_CACHE_DIR"] == str(tmp_path / "uv")
+    assert kwargs["input"] == "numpy>=1\n"
+
+
+def test_resolve_with_uv_offline_errors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """uv 缺失或非零退出时抛 DependencyError（调用方回退 pip 预检）."""
+    cache = tmp_path / "cache"
+    with pytest.raises(DependencyError, match="未找到 uv"):
+        local_cache._resolve_with_uv_offline(_ctx(tmp_path, uv_path=None), ["numpy"], cache_dir=cache)
+
+    def fake_run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(cmd, 2, stdout="", stderr="resolve failed")
+
+    monkeypatch.setattr("fspack.packaging.wheels.uv_bridge.subprocess.run", fake_run)
+    with pytest.raises(DependencyError, match="退出码 2"):
+        local_cache._resolve_with_uv_offline(_ctx(tmp_path), ["numpy"], cache_dir=cache)

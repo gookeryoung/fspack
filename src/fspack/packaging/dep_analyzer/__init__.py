@@ -10,8 +10,8 @@
 
 测试 patch 点（``monkeypatch.setattr("fspack.packaging.dep_analyzer.<name>", ...)``）：
 
-- ``subprocess.run``（test_dep_analyzer L328/L337/L405）
-- ``_parse_pe_imports``（test_dep_analyzer L523/L579/L868/L977）
+- ``subprocess.run`` （test_dep_analyzer L328/L337/L405）
+- ``_parse_pe_imports`` （test_dep_analyzer L523/L579/L868/L977）
 """
 
 from __future__ import annotations

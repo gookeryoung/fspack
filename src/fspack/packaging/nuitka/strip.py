@@ -42,7 +42,7 @@ class NuitkaStrip:
     通过 :class:`fspack.packaging.nuitka.NuitkaCompiler` 多继承组合使用。
 
     依赖 :class:`fspack.packaging.nuitka.verify.NuitkaVerify` 提供：
-    ``_verify_compiled_modules``（NuitkaVerify 在 MRO 后置，无法 stub 占位，
+    ``_verify_compiled_modules`` （NuitkaVerify 在 MRO 后置，无法 stub 占位，
     用 :class:`NuitkaCompilerProtocol` 类型契约声明跨 mixin 调用签名）。
     """
 
@@ -61,7 +61,7 @@ class NuitkaStrip:
         .pyd（如文件名含 ``-`` 触发 Nuitka 内部静默失败），此时删除 .py 会导致运行时
         ImportError/访问违例。验证产物存在避免误删。
 
-        **可选 import 验证**（``verify_py_exe`` + ``verify_search_root``）：防御层
+        **可选 import 验证** （``verify_py_exe`` + ``verify_search_root``）：防御层
         （历史教训：Nuitka zig 编译器产物曾大量损坏——returncode==0 但运行时访问
         违例 0xC0000005，现已强制 winlibs 根治，验证兜底编译器异常/静默失败）。
         提供验证参数时，删除 .py 前用 subprocess 批量 import 验证 .pyd 可加载，

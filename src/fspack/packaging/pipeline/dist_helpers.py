@@ -3,7 +3,7 @@
 从 :mod:`fspack.packaging.pipeline` 顶层拆分出来。全部为纯函数，不依赖阶段
 执行上下文，便于 ``fsp c`` 命令与构建入口复用。
 
-**公开导出**（由 ``pipeline.__init__`` re-export）：
+**公开导出** （由 ``pipeline.__init__`` re-export）：
 - :func:`clean_dist`：``fsp c`` 命令实现，保留诊断文件
 - :func:`_handle_dist_incomplete`：构建前半成品检测（auto-clean 或告警）
 - :func:`_save_build_failure` / :func:`_load_build_failure` / :func:`_remove_build_failure`：

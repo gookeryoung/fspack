@@ -11,9 +11,9 @@
 
 ``delete_on_corrupt`` 区分两类语义：
 
-- ``True``（删除型）：内容损坏时删除文件，避免下次重复触发损坏告警
+- ``True`` （删除型）：内容损坏时删除文件，避免下次重复触发损坏告警
   （wheels 依赖缓存）。
-- ``False``（忽略型）：内容损坏时仅返回 ``None``，不删除
+- ``False`` （忽略型）：内容损坏时仅返回 ``None``，不删除
   （文件可能仍有诊断价值）。
 """
 
@@ -38,8 +38,8 @@ def load_json_dict(
 
     行为分层：
 
-    - 文件不存在（``FileNotFoundError``）：返回 ``None``（无缓存，不告警）。
-    - 其他 ``OSError``（权限/磁盘 I/O）：告警并返回 ``None``，**不删除**
+    - 文件不存在（``FileNotFoundError``）：返回 ``None`` （无缓存，不告警）。
+    - 其他 ``OSError`` （权限/磁盘 I/O）：告警并返回 ``None``，**不删除**
       （可能是瞬时问题，删除反而误伤可恢复的缓存）。
     - 内容损坏（非法 JSON / 根对象非 dict / UTF-8 解码失败）：告警并返回
       ``None``；``delete_on_corrupt`` 为 ``True`` 时 best-effort 删除文件

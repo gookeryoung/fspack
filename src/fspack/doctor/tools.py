@@ -7,7 +7,7 @@ macOS 查 clang），通用工具 pip/uv/Pillow 两平台都查。
 设计要点：
 
 - 工具检查用 ``subprocess.run([tool, "--version"], ...)`` + ``shell=False``，
-  超时 :data:`_VERSION_TIMEOUT`（5s）兜底防卡死，失败返回 :class:`CheckResult`
+  超时 :data:`_VERSION_TIMEOUT` （5s）兜底防卡死，失败返回 :class:`CheckResult`
   标记缺失
 - 可选工具（wine/uv 等）缺失降级为 WARN（``warn_only=True``），不阻塞打包
 - pip 优先用 PATH 中的命令（pip 缺失时改用 pip3 探测），均不在 PATH 时

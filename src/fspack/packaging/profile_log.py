@@ -14,7 +14,7 @@ JSON 日志（默认 ``<项目>/.benchmarks/fsp-b-<时间戳>.json``，``--profi
 ``fsp d --test -P`` 基准剖析把一次 doctor 模板构建测试聚合为单个日志
 （``fsp-d-<时间戳>.json``，schema ``fspack/doctor-bench-profile/1``，
 ``stages`` 为各模板构建耗时），与前两类日志同目录共存，``-PC`` 对比
-同样走 :func:`compare_with_baseline`（日志类别 :data:`DOCTOR_LOG_KIND`）。
+同样走 :func:`compare_with_baseline` （日志类别 :data:`DOCTOR_LOG_KIND`）。
 
 构建日志 JSON 结构（schema ``fspack/build-profile/1``）::
 
@@ -32,7 +32,7 @@ JSON 日志（默认 ``<项目>/.benchmarks/fsp-b-<时间戳>.json``，``--profi
     }
 
 启动剖析日志（schema ``fspack/run-profile/1``）结构相同，差异为：无
-``cpu_time``/``memory_peak``（对比表总览自适应跳过），另有 ``entry``/
+``cpu_time``/``memory_peak`` （对比表总览自适应跳过），另有 ``entry``/
 ``debug``/``returncode`` 字段（入口名/运行模式/退出码，对比时环境
 不一致会注明），``stages`` 为启动阶段（loader 各阶段/环境准备/解释器
 初始化/用户入口执行）。
@@ -140,7 +140,7 @@ class ProfileOptions:
     ``.json`` 文件时直写、目录时自动命名、``None`` 落默认目录；``compare``
     为 ``"trend"`` 时渲染历次趋势表（默认近 :data:`_TREND_LIMIT` 次）、
     正整数取近 N 次、``"last"`` 与最近一次对比，其他值按基准文件路径。
-    ``repeat``（仅 run 侧生效）为多次运行统计次数（pytest-benchmark 风格，
+    ``repeat`` （仅 run 侧生效）为多次运行统计次数（pytest-benchmark 风格，
     汇总取中位数样本）。frozen 不可变，默认值可安全共享。
     """
 
@@ -261,7 +261,7 @@ def find_recent_logs(
 
     与 :func:`find_latest_log` 同样的文件名字典序假设，排序后截取最近
     ``limit`` 条（不足则全部）。``limit <= 0`` 时不截断（测试与全量
-    分析场景）。排除 ``exclude``（本次刚写入的日志，不作为历史）。
+    分析场景）。排除 ``exclude`` （本次刚写入的日志，不作为历史）。
     """
     if not directory.is_dir():
         return []
@@ -304,7 +304,7 @@ def compare_with_baseline(
 
     ``compare`` 四种语义：
 
-    - ``"trend"``（``--profile-compare`` 不带值的哨兵）：渲染历次趋势表
+    - ``"trend"`` （``--profile-compare`` 不带值的哨兵）：渲染历次趋势表
       （近 :data:`_TREND_LIMIT` 次历史 + 本次 + 中位数统计 + 阶段偏离）
     - 正整数字符串（如 ``"5"``）：同趋势表，历史取近 N 次
     - ``"last"``：与最近一次同类日志两两对比（差异表）
@@ -523,7 +523,7 @@ def print_profile_compare(
 
 
 def _fmt_trend_time(iso_created: str) -> str:
-    """格式化日志创建时间为 ``MM-DD HH:MM:SS``（同年省略年份），解析失败返回空串."""
+    """格式化日志创建时间为 ``MM-DD HH:MM:SS`` （同年省略年份），解析失败返回空串."""
     try:
         created = datetime.fromisoformat(iso_created)
     except ValueError:

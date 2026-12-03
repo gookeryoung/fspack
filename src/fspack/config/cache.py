@@ -122,7 +122,7 @@ def nuitka_work_cache_dir() -> Path:
 
     作为 ``NUITKA_CACHE_DIR`` 全量重定向目标（注入 Nuitka 子进程环境变量），
     收纳 clcache/scons-config 等编译中间缓存，与系统默认位置
-    ``%LOCALAPPDATA%\\Nuitka\\Nuitka\\Cache``（Windows）/ ``~/.cache/Nuitka``
+    ``%LOCALAPPDATA%\\Nuitka\\Nuitka\\Cache`` （Windows）/ ``~/.cache/Nuitka``
     （Linux）隔离——历史污染条目（坏 clcache 缓存被反复命中导致 .pyd 大量
     损坏）不再影响 fspack 构建。downloads 类缓存经专属变量
     ``NUITKA_CACHE_DIR_DOWNLOADS`` 单独指向

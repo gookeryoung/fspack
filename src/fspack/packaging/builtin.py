@@ -184,12 +184,12 @@ class TkinterBundler:
 
         提取四类文件并映射到 runtime 目标结构：
 
-        - ``.../tkinter/**`` → ``Lib/tkinter/...``（纯 Python 包）
-        - ``.../_tkinter*.pyd`` → ``_tkinter.pyd``（C 扩展，根目录）
+        - ``.../tkinter/**`` → ``Lib/tkinter/...`` （纯 Python 包）
+        - ``.../_tkinter*.pyd`` → ``_tkinter.pyd`` （C 扩展，根目录）
         - ``.../DLLs/tcl*t.dll`` / ``.../DLLs/tk*t.dll`` → 根目录（Tcl/Tk C 运行时
           DLL，``_tkinter.pyd`` 直接依赖，缺失导致 ``ImportError: DLL load
           failed while importing _tkinter``）
-        - ``.../tcl/<subdir>/**`` → ``tcl/<subdir>/...``（Tcl/Tk 脚本与扩展包，
+        - ``.../tcl/<subdir>/**`` → ``tcl/<subdir>/...`` （Tcl/Tk 脚本与扩展包，
           含 ``tcl8.6``/``tk8.6`` 主脚本与 ``dde1.4``/``reg1.3``/``tix8.4.3`` 等
           扩展；排除 ``.lib``/``.sh`` 等开发期文件以节省空间）
         """

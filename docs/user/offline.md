@@ -4,7 +4,7 @@
 tkinter 补充包）只从本地缓存读取，缓存未命中时立即报清晰错误，不卡死、不重试网络。
 适用于内网 CI、离线打包机或需精确控制缓存来源的场景。
 
-也可用 `fsp b -O`（或 `--offline`）做单次约定：仅本次构建启用离线模式，
+也可用 `fsp b -O` （或 `--offline`）做单次约定：仅本次构建启用离线模式，
 无需预先设置环境变量。
 
 ## 环境变量与 CLI 标志
@@ -62,7 +62,7 @@ fsp b -O
 
 ### 3. 用 --find-links 指定额外的本地 wheel 目录
 
-若 wheel 不在默认缓存目录，可通过 `--find-links`（或 `pyproject.toml` 的
+若 wheel 不在默认缓存目录，可通过 `--find-links` （或 `pyproject.toml` 的
 `find-links`）指定额外的本地 wheel 仓库，离线模式下也会搜索这些路径：
 
 ```bash
@@ -96,7 +96,7 @@ fspack.core.exceptions.DependencyError: 离线模式下依赖缓存未命中: py
 
 ## 离线复用依赖锁（--lock / --frozen）
 
-`--require-hashes` 依赖 `uv` 生成哈希，离线环境无法安装 uv 时会**直接报错**（不再
+`--require-hashes` 依赖 `uv` 生成哈希，离线环境无法安装 uv 时会**直接报错** （不再
 静默降级）。离线/内网 CI 的替代流程：
 
 ```bash

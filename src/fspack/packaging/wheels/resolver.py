@@ -16,7 +16,7 @@
 3. ``_download_with_hashes``：``--generate-hashes`` + ``pip download
    --require-hashes`` 哈希校验链
 
-依赖 :mod:`fspack.packaging.wheels.process` 提供 ``_run_pip``（惰性导入，
+依赖 :mod:`fspack.packaging.wheels.process` 提供 ``_run_pip`` （惰性导入，
 调用时读取模块属性以便测试 monkeypatch，同时避免与进程执行块顶层耦合）。
 """
 
@@ -192,7 +192,7 @@ def _download_online(
     """在线解析并下载依赖 wheel。
 
     优先用 ``uv pip compile`` 解析依赖图（PubGrub 算法，避免 pip 的
-    ``resolution-too-deep``），再用 ``uv pip download --no-deps``（uv 可用且
+    ``resolution-too-deep``），再用 ``uv pip download --no-deps`` （uv 可用且
     支持该子命令时）或 ``pip download --no-deps`` 逐个下载已解析的精确版本
     wheel。uv 下载比 pip 快 2-5x（无 Python 解释器启动开销 + Rust HTTP 客户端）。
 
@@ -200,7 +200,7 @@ def _download_online(
     到 ``pip download`` 完整解析+下载（stream=True），保留 sdist 回退
     （``pip wheel --no-deps`` 从 sdist 构建纯 Python wheel）。
 
-    ``require_hashes=True``（iter-103）时强制走 uv 路径并启用 ``--generate-hashes``，
+    ``require_hashes=True`` （iter-103）时强制走 uv 路径并启用 ``--generate-hashes``，
     生成带哈希的 requirements.txt 后用单次 ``pip download --require-hashes -r``
     下载（无法并行，因 ``--require-hashes`` 要求所有包同 requirements 文件）。
     uv 不可用时 warning 降级为不校验哈希（避免阻塞构建）。

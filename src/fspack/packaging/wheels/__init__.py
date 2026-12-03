@@ -1,7 +1,7 @@
 """fspack wheel 下载 facade：从各职责模块 re-export 公开 API.
 
 本模块是 :mod:`fspack.packaging.wheels` 的入口与 API 索引，无业务逻辑。原
-``wheels.py``（709 行）按职责拆分到多个模块：
+``wheels.py`` （709 行）按职责拆分到多个模块：
 
 - :mod:`fspack.packaging.wheels.downloader`：``download_wheels`` 入口编排
   （缓存调度 + 下载 + 解析组合）与兼容 re-export

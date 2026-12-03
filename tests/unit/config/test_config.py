@@ -8,7 +8,6 @@ from pathlib import Path
 
 import pytest
 
-from fspack.analyzer import analyze_dependencies
 from fspack.config import (
     DEFAULT_MIRROR,
     DEFAULT_NUITKA_VERSION,
@@ -103,25 +102,6 @@ def test_project_info_from_dir_pyside2_qml_dashboard() -> None:
     info = ProjectInfo.from_dir(doctor_template_dir("pyside2_qml_dashboard"))
     assert info.requires_python == ">=3.8,<3.11"
     assert info.app_type is AppType.GUI
-
-
-def test_analyze_dependencies_classification(tmp_path: Path) -> None:
-    """analyze_dependencies 扫描源码并分类依赖."""
-    (tmp_path / "main.py").write_text("import os\nimport numpy\nimport requests\nfrom json import loads\n")
-    r = analyze_dependencies(tmp_path, "main", ("numpy>=1.0",))
-    assert "os" in r.ast_stdlib
-    assert "json" in r.ast_stdlib
-    assert "numpy" in r.ast_third_party
-    assert "requests" in r.ast_third_party
-    assert "requests" in r.missing
-    assert "numpy" not in r.missing
-
-
-def test_analyze_dependencies_submodules(tmp_path: Path) -> None:
-    """analyze_dependencies 收集子模块 import."""
-    (tmp_path / "main.py").write_text("from PySide2.QtCore import QTimer\nfrom PySide2.QtWidgets import QApplication\n")
-    r = analyze_dependencies(tmp_path, "main", ())
-    assert r.ast_submodules["PySide2"] == frozenset({"QtCore", "QtWidgets"})
 
 
 def test_project_info_exe_and_pyxy() -> None:
@@ -1980,16 +1960,10 @@ def test_parse_project_private_sources_in_multi_entry(tmp_path: Path) -> None:
 # 以下测试验证缓存命中、文件变化失效、显式清空、不同参数隔离。
 
 
-def _make_minimal_project(project_dir: Path, name: str = "app", version: str = "0.1") -> None:
-    """构造最小可解析项目（pyproject.toml + 入口脚本）."""
-    (project_dir / "pyproject.toml").write_text(f'[project]\nname = "{name}"\nversion = "{version}"\n')
-    (project_dir / f"{name}.py").write_text("def main():\n    pass\n")
-
-
 def test_parse_project_cache_hit_returns_same_object(tmp_path: Path) -> None:
     """同一目录连续调用 parse_project 返回同一缓存对象（identity 相等）."""
     clear_project_cache()
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path, version="0.1")
     first = parse_project(tmp_path)
     second = parse_project(tmp_path)
     assert first is second  # lru_cache 命中返回同一实例
@@ -1999,7 +1973,7 @@ def test_parse_project_cache_hit_returns_same_object(tmp_path: Path) -> None:
 def test_parse_project_cache_hit_via_from_dir(tmp_path: Path, py_version: str | None) -> None:
     """from_dir 与 parse_project 返回同一个缓存对象."""
     clear_project_cache()
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path, version="0.1")
     first = ProjectInfo.from_dir(tmp_path, py_version)
     second = ProjectInfo.from_dir(tmp_path, py_version)
     assert first is second
@@ -2009,7 +1983,7 @@ def test_parse_project_cache_hit_via_from_dir(tmp_path: Path, py_version: str | 
 def test_from_dir_cache_invalidates_on_size_change_with_same_mtime(tmp_path: Path) -> None:
     """TOML 大小变化时 from_dir 失效，即使 mtime_ns 保持不变."""
     clear_project_cache()
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path, version="0.1")
     first = ProjectInfo.from_dir(tmp_path)
     pp = tmp_path / "pyproject.toml"
     before = pp.stat()
@@ -2028,7 +2002,7 @@ def test_from_dir_cache_invalidates_on_size_change_with_same_mtime(tmp_path: Pat
 def test_parse_project_cache_invalidates_on_mtime_change(tmp_path: Path) -> None:
     """pyproject.toml mtime 变化后下次调用获取新解析结果."""
     clear_project_cache()
-    _make_minimal_project(tmp_path, name="v1")
+    write_project(tmp_path, name="v1", version="0.1", entry_file="v1.py")
     first = parse_project(tmp_path)
     assert first.name == "v1"
 
@@ -2050,7 +2024,7 @@ def test_parse_project_cache_invalidates_on_mtime_change(tmp_path: Path) -> None
 def test_clear_project_cache_empties_cache(tmp_path: Path, from_dir_first: bool) -> None:
     """显式清缓存使两条入口重解析，即使 TOML 大小与 mtime_ns 未变."""
     clear_project_cache()
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path, version="0.1")
     first = ProjectInfo.from_dir(tmp_path) if from_dir_first else parse_project(tmp_path)
     assert ProjectInfo.from_dir(tmp_path) is parse_project(tmp_path) is first
 
@@ -2081,7 +2055,7 @@ def test_clear_project_cache_idempotent() -> None:
 def test_parse_project_cache_separates_different_py_version(tmp_path: Path) -> None:
     """不同 py_version 参数分别缓存，互不影响."""
     clear_project_cache()
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path, version="0.1")
     a = parse_project(tmp_path, "3.10.0")
     b = parse_project(tmp_path, "3.11.9")
     c = parse_project(tmp_path, "3.10.0")
@@ -2098,8 +2072,8 @@ def test_parse_project_cache_separates_different_project_dirs(tmp_path: Path) ->
     proj_b = tmp_path / "b"
     proj_a.mkdir()
     proj_b.mkdir()
-    _make_minimal_project(proj_a, name="appa")
-    _make_minimal_project(proj_b, name="appb")
+    write_project(proj_a, name="appa", version="0.1", entry_file="appa.py")
+    write_project(proj_b, name="appb", version="0.1", entry_file="appb.py")
     info_a = parse_project(proj_a)
     info_b = parse_project(proj_b)
     assert info_a is not info_b
@@ -2127,7 +2101,7 @@ def test_parse_project_cache_error_not_cached(tmp_path: Path) -> None:
 def test_from_dir_with_dotdot_resolves(tmp_path: Path) -> None:
     """from_dir 委托 parse_project 对含 ``..`` 的路径做规范化."""
     clear_project_cache()
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path, version="0.1")
     # 构造含 .. 的路径（绝对但未规范化，触发 else 分支）
     weird_path = tmp_path / "nonexistent" / ".."
     assert ".." in weird_path.parts
@@ -2190,7 +2164,7 @@ def test_parse_optional_dependencies_basic(tmp_path: Path) -> None:
 def test_parse_optional_dependencies_none_when_absent(tmp_path: Path) -> None:
     """无 [project.optional-dependencies] 时 optional_dependencies 为空字典."""
     clear_project_cache()
-    _make_minimal_project(tmp_path, name="app")
+    write_project(tmp_path, name="app", version="0.1")
     info = parse_project(tmp_path)
     assert info.optional_dependencies == {}
 

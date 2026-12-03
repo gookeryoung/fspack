@@ -75,7 +75,7 @@ _FUNCTION_CHECKED_DLLS = frozenset({"kernel32.dll", "kernelbase.dll"})
 # 列表解析，或 shim 不可行），静态导入即硬违规
 _WIN8_SYSTEM_DLLS = frozenset({"shcore.dll", "combase.dll"})
 
-# Win8+ 系统 DLL 但**有内置 shim 可修复**（小写全名 → 中文说明）
+# Win8+ 系统 DLL 但**有内置 shim 可修复** （小写全名 → 中文说明）
 # Rust 1.78（2024-05）将 Windows 默认 target 最低 OS 提升到 Win10，之后用
 # Rust 1.78+ 编译的 wheel（pydantic-core、bcrypt、cryptography、watchfiles）
 # 硬链接 bcryptprimitives.ProcessPrng（Win10+ API），导致 Win7 上 DLL 加载
@@ -105,7 +105,7 @@ class PeParseError(Exception):
 class Win7ApiViolation:
     """单条 Win7 兼容性违规.
 
-    target 形如 ``KERNEL32.dll!CopyFile2``（DLL 级违规则为 DLL 名）；
+    target 形如 ``KERNEL32.dll!CopyFile2`` （DLL 级违规则为 DLL 名）；
     reason 为中文说明（含最低系统要求）。
     """
 

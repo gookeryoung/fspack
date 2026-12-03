@@ -8,7 +8,7 @@
   - 默认 ``roles = {"init"}``
 
 - ``resources/templates/doctor/<category>/<name>/`` — ``fsp doctor`` 富示例模板
-  - 含 ``pyproject.toml``（无占位符，doctor 流程直接 ``copytree``）
+  - 含 ``pyproject.toml`` （无占位符，doctor 流程直接 ``copytree``）
   - 默认 ``roles = {"doctor"}``
 
 模板用 ``frozen=True`` 的 dataclass 描述，便于作为不可变值传递。
@@ -144,7 +144,7 @@ def _load_template(tpl_dir: Path) -> Template | None:
     """从 init 模板目录加载单个模板（含 ``template.toml`` + 占位符源文件）.
 
     :param tpl_dir: 模板目录路径（含 ``template.toml`` + 源文件）
-    :return: 模板对象或 ``None``（无 ``template.toml`` 或解析失败）
+    :return: 模板对象或 ``None`` （无 ``template.toml`` 或解析失败）
 
     读取 ``template.toml`` 元数据，扫描目录下所有非 ``template.toml`` 文件
     作为模板源文件（含 ``$variable`` 占位符原样读入）。
@@ -238,7 +238,7 @@ def _load_doctor_template(tpl_dir: Path) -> Template | None:
     """从 doctor 富示例模板目录加载单个模板（含 ``pyproject.toml``，无占位符）.
 
     :param tpl_dir: 模板目录路径（含 ``pyproject.toml`` + 源文件）
-    :return: 模板对象或 ``None``（无 ``pyproject.toml`` 或解析失败）
+    :return: 模板对象或 ``None`` （无 ``pyproject.toml`` 或解析失败）
 
     解析 ``pyproject.toml`` 提取元数据（name/version/requires-python/dependencies/
     app-type），``files`` 为空元组（doctor 流程用 ``dir`` 直接 ``copytree``）。

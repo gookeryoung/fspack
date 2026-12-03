@@ -5,30 +5,10 @@ fspack 可集成到其他 Python 项目的 CI/CD 工作流，实现自动打包�
 
 ## fspack 自身的发布流程
 
-fspack 自身通过 [.github/workflows/release.yml](https://github.com/gookeryoung/fspack/blob/main/.github/workflows/release.yml)
-在 `git push v*.*.*` tag 时，用**各平台原生 runner 打包自身**发布到 GitHub Release：
-
-| job | runner | 工具链 | 产物 |
-|-----|--------|--------|------|
-| `pypi` | ubuntu-latest | uv | sdist + wheel（PyPI 发布） |
-| `pack-windows` | windows-latest | mingw-w64 + NSIS | NSIS 安装包 `.exe` + 跨平台便携包 `.zip` |
-| `pack-linux` | ubuntu-latest | gcc + dpkg-dev | tar.gz 便携包 + `.deb` 安装包 + 跨平台便携包 `.zip` |
-| `release` | ubuntu-latest | gh | 收集以上所有产物统一上传到 GitHub Release |
-
-**原生平台打包**而非 ubuntu 交叉编译的原因：
-
-- pyc 预编译仅在 `target is detect_platform()` 时执行（避免跨版本字节码不兼容）
-- loader 用本机 gcc/mingw 原生编译，无需 wine 兼容层
-- Windows Server 2025 runner 已移除 NSIS 预装，workflow 中显式 `choco install nsis mingw`
-
-任一前置 job 失败时 `release` job 仍尝试发布已成功产物（`if: always() && !cancelled()`），
-但最终通过 `Report failure` 步骤标记 workflow 失败，便于追踪问题。
-
-**工具链安装要点**：
-
-- Windows runner：`choco install nsis mingw -y` 安装 NSIS 与带 `x86_64-w64-mingw32-gcc` 前缀的 mingw-w64，
-  并将路径追加到 `$GITHUB_PATH`
-- Linux runner：`apt-get install -y gcc dpkg-dev`，gcc 与 dpkg-deb 均为标准包
+fspack 自身在推送 `v*.*.*` tag 时，用各平台原生 runner 打包并发布到 GitHub Release。
+job 划分、工具链安装与失败语义以
+[.github/workflows/release.yml](https://github.com/gookeryoung/fspack/blob/main/.github/workflows/release.yml)
+为准（单一来源，本文不再复制）。
 
 ## 集成架构
 
@@ -38,9 +18,9 @@ checkout 项目代码 → 安装 fspack + 编译器 → fsp b 打包 → 测试�
 
 **前置条件**：
 
-- 项目根目录有 `pyproject.toml`（fspack 可识别的入口）
+- 项目根目录有 `pyproject.toml` （fspack 可识别的入口）
 - fspack 已发布到 PyPI，直接 `pip install fspack` 或 `uv pip install fspack --system` 安装
-- CI runner 需安装编译器：Linux 目标需 `gcc`，Windows 目标需 `mingw-w64`（Linux 交叉编译）
+- CI runner 需安装编译器：Linux 目标需 `gcc`，Windows 目标需 `mingw-w64` （Linux 交叉编译）
 
 ## 三种集成模式
 
@@ -74,14 +54,14 @@ for ep in cli gui web; do test -f dist/${ep}.exe || exit 1; done
 
 ### 层 2：运行阶段断言
 
-**Linux 目标**（原生运行）：
+**Linux 目标** （原生运行）：
 
 ```bash
 output=$(./dist/<name> 2>&1)
 echo "$output" | grep -q "预期输出字符串" || { echo "运行断言失败"; exit 1; }
 ```
 
-**Windows 目标**（Linux runner 用 wine 运行）：
+**Windows 目标** （Linux runner 用 wine 运行）：
 
 ```bash
 export WINEDEBUG=-all                       # 屏蔽 wine 噪音
@@ -91,7 +71,7 @@ output=$(wine ./dist/<name>.exe 2>&1 | tr -d '\r')   # 清理 CRLF
 echo "$output" | grep -q "预期输出字符串" || { echo "运行断言失败: $output"; exit 1; }
 ```
 
-**GUI 应用**（无头环境运行）：
+**GUI 应用** （无头环境运行）：
 
 ```bash
 export QT_QPA_PLATFORM=offscreen            # Qt 无头模式

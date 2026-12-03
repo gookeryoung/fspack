@@ -18,7 +18,7 @@ def _resolve_mirror(value: str | None) -> MirrorConfig:
     """执行期解析 ``--mirror``：非法值报错并以退出码 2 退出（与 argparse 一致）.
 
     choices 校验刻意从 parser 构建期移到执行期，避免 ``fsp --help`` 等
-    轻命令为 choices 加载 ``fspack.config``（~20ms）。
+    轻命令为 choices 加载 ``fspack.config`` （~20ms）。
     """
     from fspack.config import get_mirror
 
@@ -47,7 +47,7 @@ def _resolve_build_targets(
     返回 ``(py_version, dist_dir)`` 列表，语义：
 
     - CLI ``--py-version`` 显式指定：单目标 ``(版本, None)``，输出到 dist 根，
-      并忽略 ``[tool.fspack] python-versions``（显式优先于配置）
+      并忽略 ``[tool.fspack] python-versions`` （显式优先于配置）
     - 未配置 ``python-versions``：单目标 ``(None, None)``，版本由
       :func:`fspack.config.resolve_py_version` 按原有优先级解析，行为不变
     - 配置 1 个版本：单目标 ``(版本, None)``，等价于 ``--py-version``
@@ -97,8 +97,8 @@ def _run_build(project: Path, ns: argparse.Namespace) -> None:
 
     # 合并 [tool.fspack] 构建默认值与 CLI 标志：
     # - 先用 build_options_from_defaults 构造配置层 base（config or BuildOptions 默认值）
-    # - 再用 replace() 应用 CLI 覆盖：布尔开关用 ``cli or base``（任一启用 → 启用），
-    #   pyc_optimize 用 ``cli if cli is not None else base``（CLI 显式指定优先）
+    # - 再用 replace() 应用 CLI 覆盖：布尔开关用 ``cli or base`` （任一启用 → 启用），
+    #   pyc_optimize 用 ``cli if cli is not None else base`` （CLI 显式指定优先）
     info = ProjectInfo.from_dir(project, ns.py_version)
     base = build_options_from_defaults(info.build_defaults)
     # extras 合并：CLI --extra 指定时完全覆盖配置默认（集合语义，非合并）；

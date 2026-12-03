@@ -336,7 +336,7 @@ def _version_key(value: str) -> tuple[int, ...] | None:
 def _ordered(left: Any, op: str, right: Any) -> bool:
     """按 ``op`` 做有序比较（``<``/``<=``/``>``/``>=``）.
 
-    ``left``/``right`` 同为 ``tuple[int, ...]``（版本）或同为 ``str``（其他变量）.
+    ``left``/``right`` 同为 ``tuple[int, ...]`` （版本）或同为 ``str`` （其他变量）.
     """
     if op == "<":
         return left < right

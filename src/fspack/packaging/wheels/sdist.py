@@ -5,7 +5,7 @@
 用 ``pip wheel --no-deps`` 从 sdist 构建纯 Python wheel（``py3-none-any``），
 构建产物放入 cache_dir 供后续 ``pip download --find-links`` 使用。
 
-依赖 :mod:`fspack.packaging.wheels.process` 提供 ``_stream_subprocess``（惰性导入，
+依赖 :mod:`fspack.packaging.wheels.process` 提供 ``_stream_subprocess`` （惰性导入，
 调用时读取模块属性以便测试 monkeypatch，同时避免与进程执行块顶层耦合）。
 """
 

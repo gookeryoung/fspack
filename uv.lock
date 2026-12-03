@@ -345,7 +345,7 @@ requires-dist = [
     { name = "pytest-html", marker = "extra == 'test'", specifier = ">=4.1.1" },
     { name = "pytest-xdist", marker = "extra == 'test'", specifier = ">=3.6.1" },
     { name = "rich", specifier = ">=13.0" },
-    { name = "ruff", marker = "extra == 'lint'", specifier = ">=0.8.0" },
+    { name = "ruff", marker = "extra == 'lint'", specifier = "==0.16.8" },
     { name = "sphinx", marker = "python_full_version >= '3.10' and extra == 'docs'", specifier = ">=8.0" },
     { name = "sphinx", marker = "python_full_version < '3.10' and extra == 'docs'", specifier = ">=7.0" },
     { name = "sphinx-rtd-theme", marker = "extra == 'docs'", specifier = ">=2.0" },

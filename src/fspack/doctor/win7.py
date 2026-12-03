@@ -4,7 +4,7 @@
 Win7 打包链路的环境问题，避免打包中途失败：
 
 - **清单对齐**：``KNOWN_EMBED_VERSIONS`` 的 3.12+ 版本必须收录
-  ``WIN7_EMBED_SHA256``（缺失属 fspack 版本升级遗漏，ERROR）
+  ``WIN7_EMBED_SHA256`` （缺失属 fspack 版本升级遗漏，ERROR）
 - **shim 资产**：内置 ``api-ms-win-core-path-l1-1-0.dll`` 必须随包分发
   （缺失属安装损坏，3.9+ 打包必需，ERROR）
 - **缓存抽检**：``~/.fspack/cache/win7-dll/`` 下已缓存的 embed zip 逐个

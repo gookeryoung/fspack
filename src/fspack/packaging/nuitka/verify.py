@@ -19,7 +19,7 @@ facade，所有 ``cls.`` 调用经 MRO 自动派发。
 曾大量损坏（现已强制 winlibs 根治，见 :mod:`fspack.packaging.nuitka.progress`），
 验证作为防御层保留。仅检查文件存在不够，必须实际 import 验证。
 
-**损坏判定标准**（见 :data:`_BINARY_LOAD_FAILURE_SNIPPET`）：验证 subprocess
+**损坏判定标准** （见 :data:`_BINARY_LOAD_FAILURE_SNIPPET`）：验证 subprocess
 硬崩溃（访问违例）、或 .pyd 自身加载失败（``ImportError`` 无法定位缺失依赖名，
 如 Windows ``DLL load failed while importing``）。**依赖缺失不算损坏**：模块顶层
 ``import PySide2`` 等第三方依赖在验证环境（sys.path 仅含包根）不存在时抛
@@ -84,11 +84,11 @@ class NuitkaVerify:
         用于 :meth:`_verify_compiled_modules` 自动推导模块名，兼容 flat layout
         与 src layout：
 
-        - ``site-packages/rich/errors.py`` → ``site-packages/``（rich/ 有 __init__.py，
+        - ``site-packages/rich/errors.py`` → ``site-packages/`` （rich/ 有 __init__.py，
           site-packages/ 无），模块名 ``rich.errors``
-        - ``dist/src/src/fspack/builder.py`` → ``dist/src/src/``（fspack/ 有 __init__.py，
+        - ``dist/src/src/fspack/builder.py`` → ``dist/src/src/`` （fspack/ 有 __init__.py，
           src/ 无），模块名 ``fspack.builder``
-        - ``dist/src/main.py`` → ``dist/src/``（main.py 父目录无 __init__.py），模块名 ``main``
+        - ``dist/src/main.py`` → ``dist/src/`` （main.py 父目录无 __init__.py），模块名 ``main``
 
         从 .py 文件的父目录开始向上查找，当当前目录无 ``__init__.py`` 时停止，
         该目录即为包根（sys.path 应包含此目录才能 import 该模块）。
@@ -273,7 +273,7 @@ class NuitkaVerify:
         ``FSPACK_ONE_RESULT:0/1`` 标记后正常退出；仅硬崩溃（访问违例，returncode
         != 0 且无标记输出）判定损坏。
 
-        **并发优化**（iter-137）：用 :class:`ThreadPoolExecutor` 并发启动 subprocess，
+        **并发优化** （iter-137）：用 :class:`ThreadPoolExecutor` 并发启动 subprocess，
         ``max_workers = min(len(modules), :data:`_MAX_VERIFY_WORKERS`)``。
         subprocess 释放 GIL，线程并行启动多个 python 子进程。50 个损坏 .pyd 场景
         从串行 ~5s 降到并发 ~1.25s。

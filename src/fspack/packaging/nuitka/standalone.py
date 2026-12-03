@@ -61,8 +61,8 @@ class NuitkaStandalone:
     def _build_python_cache_dir(cache_root: Path, py_version: str) -> Path:
         """返回 standalone python 缓存目录：``cache_root / py_version``.
 
-        解压后结构：``<cache>/<py_version>/python/python.exe``（Windows）或
-        ``<cache>/<py_version>/python/bin/python<major>.<minor>``（Linux）。
+        解压后结构：``<cache>/<py_version>/python/python.exe`` （Windows）或
+        ``<cache>/<py_version>/python/bin/python<major>.<minor>`` （Linux）。
         与 :meth:`_nuitka_cache_dir` 同根，按 py_version 隔离避免 ABI 冲突。
         """
         return cache_root / py_version
@@ -99,9 +99,9 @@ class NuitkaStandalone:
           互通（``python313t.dll`` vs ``python313.dll``），Nuitka 编译的 .pyd
           链接的 DLL 必须与目标 runtime 同源 t 变体，否则运行时访问违例。
 
-        ``sys._is_gil_enabled()``（CPython 3.13+ 提供）在 free-threaded build
+        ``sys._is_gil_enabled()`` （CPython 3.13+ 提供）在 free-threaded build
         返回 ``False``，标准版返回 ``True``；3.12 及以下无此方法（且无 t 变体）。
-        满足时直接复用 ``sys.executable``（:meth:`ensure_env` 安装 nuitka 用的
+        满足时直接复用 ``sys.executable`` （:meth:`ensure_env` 安装 nuitka 用的
         就是它，标准 CPython/venv 均可被 nuitka/scons 安全衍生子进程），免下载
         ~40MB standalone tarball.
         """

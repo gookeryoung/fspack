@@ -68,7 +68,7 @@ def walk_dir_size(path: Path) -> int:
 
 
 def scandir_tree(root: Path) -> Iterator[os.DirEntry[str]]:
-    """递归遍历 ``root``，yield 所有文件 ``DirEntry``（不含目录自身）.
+    """递归遍历 ``root``，yield 所有文件 ``DirEntry`` （不含目录自身）.
 
     用 ``os.scandir`` 替代 ``Path.rglob("*")``：``DirEntry`` 缓存 stat 信息，
     ``is_file(follow_symlinks=False)`` 复用缓存避免独立 stat 调用。

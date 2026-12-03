@@ -59,8 +59,8 @@ _NOT_FOUND_MSG = (
 def _find_7z() -> str | None:
     """定位系统 7-Zip 可执行文件，返回其路径（未找到返回 ``None``）.
 
-    探测顺序：PATH 中的 ``7z``/``7za``/``7zr``（POSIX 另含 ``7zz``）→
-    Windows 默认安装目录 ``%ProgramFiles%\\7-Zip\\7z.exe``（7-Zip 安装器
+    探测顺序：PATH 中的 ``7z``/``7za``/``7zr`` （POSIX 另含 ``7zz``）→
+    Windows 默认安装目录 ``%ProgramFiles%\\7-Zip\\7z.exe`` （7-Zip 安装器
     默认不写 PATH，须回退目录探测）。
 
     :return: 可执行文件路径字符串，未安装返回 ``None``
@@ -126,7 +126,7 @@ def _make_7z(  # noqa: PLR0913
 
     顶层目录 ``<name>-<version>-<py_tag>-<platform>-slim``，与 zip 便携包
     同名（多格式场景共享 staging）。压缩参数 ``-mx=9 -mmt=on``：超高压缩 +
-    LZMA2 多线程并行。staging 准备复用 :func:`_prepare_staging`（排除
+    LZMA2 多线程并行。staging 准备复用 :func:`_prepare_staging` （排除
     ``release/`` 与构建中间文件）。
 
     Args:

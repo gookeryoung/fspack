@@ -130,7 +130,7 @@ def _compile_parallel(
 ) -> int:
     """并行执行多个目录的 compileall，返回成功编译的目录数.
 
-    用 :class:`ThreadPoolExecutor` 并行调用 :func:`_run_compileall`（subprocess
+    用 :class:`ThreadPoolExecutor` 并行调用 :func:`_run_compileall` （subprocess
     释放 GIL，两个 compileall 进程真正并发）。任一目录失败则操作 ``stage``
     记录失败备注（与原串行失败路径一致：``processed()`` + ``set_detail``）并返回 0，
     调用方据此跳过 stamp 写入。全部成功返回 ``len(targets)``。
@@ -182,7 +182,7 @@ def _precompile_pyc(  # noqa: PLR0912, PLR0913
     ``optimize`` 控制 src 的字节码优化级别（以解释器 ``-O``/``-OO`` 标志传给
     ``compileall``，等价于 CPython ``compile()`` 的 ``optimize`` 参数）：
 
-    - ``0``（默认）：保留 docstring 与 assert，最大兼容性
+    - ``0`` （默认）：保留 docstring 与 assert，最大兼容性
     - ``1``：剥离 assert，保留 docstring（``-O``）
     - ``2``：剥离 assert 与 docstring（``-OO``），体积减少 5-15%，启动提速 5-10%
 
@@ -203,7 +203,7 @@ def _precompile_pyc(  # noqa: PLR0912, PLR0913
     路径元组，其下 ``.py`` 不剥离（视为完整资源）。仅对 src 生效（site-packages
     无数据资源目录）。
 
-    重复构建时用 ``dist/.pyc_stamp``（src 指纹 + site-packages 指纹 + strip_py +
+    重复构建时用 ``dist/.pyc_stamp`` （src 指纹 + site-packages 指纹 + strip_py +
     optimize + sp_optimize）跳过 compileall，避免 subprocess 启动与文件遍历开销。
     """
     if target is Platform.WINDOWS:

@@ -14,8 +14,8 @@
 
 - ``.rc`` 顶部 ``#pragma code_page(65001)`` 声明 UTF-8 编码，使中文 CompanyName /
   FileDescription 等字段被 windres 正确转为 UTF-16LE 存入 PE 资源段
-- StringFileInfo 的 Translation 固定 ``0x0409 0x04B0``（英语 + Unicode），兼容性最佳
-- manifest 声明 ``asInvoker``（loader 本身不提权，NSIS 安装器单独请求 admin）、
+- StringFileInfo 的 Translation 固定 ``0x0409 0x04B0`` （英语 + Unicode），兼容性最佳
+- manifest 声明 ``asInvoker`` （loader 本身不提权，NSIS 安装器单独请求 admin）、
   PerMonitorV2 DPI 感知、Win7/8/8.1/10/11 supportedOS
 - 纯函数无副作用，便于单测覆盖字段填充与转义
 """
@@ -97,13 +97,13 @@ def generate_app_manifest(name: str, version: str) -> str:
 
     内容包含：
 
-    - ``assemblyIdentity``（win32，name 形如 ``fspack.<name>``，version 为点分隔 quad）
-    - ``trustInfo`` 声明 ``asInvoker``（loader 不提权，安装器单独请求 admin）
+    - ``assemblyIdentity`` （win32，name 形如 ``fspack.<name>``，version 为点分隔 quad）
+    - ``trustInfo`` 声明 ``asInvoker`` （loader 不提权，安装器单独请求 admin）
     - ``compatibility`` 声明 Win7/8/8.1/10/11 supportedOS
     - ``windowsSettings`` 声明 PerMonitorV2 DPI 感知（PySide GUI 高 DPI 适配）
 
     ``name`` 经 XML 转义避免 ``&``/``<`` 破坏文档结构。manifest 的 ``version``
-    属性用点分隔（如 ``0.4.9.0``），与 .rc 的 ``FILEVERSION``（逗号分隔 ``0,4,9,0``）
+    属性用点分隔（如 ``0.4.9.0``），与 .rc 的 ``FILEVERSION`` （逗号分隔 ``0,4,9,0``）
     不同——Windows SxS 要求 assemblyIdentity version 为点分隔，逗号格式会导致
     "应用程序并行配置不正确"错误。
     """

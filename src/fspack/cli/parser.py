@@ -78,7 +78,7 @@ def _add_options(parser: argparse.ArgumentParser, opts: tuple[_Opt, ...]) -> Non
 def _add_verbose_option(parser: argparse.ArgumentParser) -> None:
     """在子命令 parser 上注册位置无关的全局 ``-v/--verbose``.
 
-    顶层 parser 已把 ``verbose``（默认 False）写入 namespace；子命令层用
+    顶层 parser 已把 ``verbose`` （默认 False）写入 namespace；子命令层用
     ``default=argparse.SUPPRESS`` 注册同名参数：未出现在子命令位置时不写回
     namespace，从而保留顶层解析结果，避免 ``fsp -v b`` 被子命令的默认值覆盖
     回 False；出现在任意一层都置 True。这样 ``fsp -v b`` 与 ``fsp b -v`` 语义
@@ -723,7 +723,7 @@ def _add_doctor_subparser(sub: argparse._SubParsersAction[argparse.ArgumentParse
 
     无参数时仅执行环境诊断（检查工具可用性与配置）。``--test`` 运行
     ``assets/templates/`` 下所有项目模板的构建，打印汇总结果。``-P``/
-    ``-PO``/``-PC``（需 ``--test``）与 ``fsp b``/``fsp r`` 的剖析日志体系
+    ``-PO``/``-PC`` （需 ``--test``）与 ``fsp b``/``fsp r`` 的剖析日志体系
     对齐：启用各模板构建阶段耗时报告，聚合落盘单个基准剖析日志并与
     历史对比。``--check-cache`` 扫描 wheel 缓存目录的依赖解析缓存
     文件，删除损坏文件。

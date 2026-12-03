@@ -13,49 +13,31 @@ import shutil
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
+from fspack.core.devdirs import DEV_DIRS
 from fspack.core.fsutil import scandir_dir_size
 
 _logger = logging.getLogger(__name__)
 
-# 始终排除的模式：构建产物、Python 缓存、虚拟环境、覆盖率、工具缓存、版本控制、
-# IDE 配置、fspack 自身目录、凭证、CI/CD、测试目录。
+# 始终排除的模式：通用开发期目录（:data:`DEV_DIRS`）+ 文件级模式与测试目录。
 # data-dirs 内的目录树也应用这些模式（如 assets/templates/ 下的 __pycache__ 也应排除）。
 _EXCLUDE_ALWAYS = shutil.ignore_patterns(
-    # 构建产物与 Python 缓存
-    "dist",
-    "build",
-    "__pycache__",
+    *sorted(DEV_DIRS),
+    # Python 元数据与字节码
     "*.egg-info",
     "*.pyc",
     "*.pyo",
-    # 虚拟环境、测试与覆盖率
-    ".venv",
-    ".tox",
-    ".pytest_cache",
-    "htmlcov",
+    # 测试与覆盖率
     ".coverage",
     ".coverage.*",
     "coverage.xml",
     "tests",
-    # 工具缓存
-    ".ruff_cache",
-    ".pyrefly_cache",
-    ".mypy_cache",
-    ".uv-cache",
-    # 前端依赖缓存：pnpm install 可再生（.pnpm 内路径可超 MAX_PATH 260，
-    # 拷入 dist 会导致清理失败），模板用户创建项目后自行安装
-    "node_modules",
-    # 版本控制
-    ".git",
+    # 版本控制附加文件
     ".gitignore",
     ".gitattributes",
     # IDE 与编辑器
     ".idea",
     ".vscode",
     "*.code-workspace",
-    # fspack 自身目录
-    ".fspack",
-    ".trae",
     # 凭证与敏感信息（rule-11 安全要求：.env 须排除避免泄漏到 dist）
     ".env",
     ".env.*",
@@ -96,7 +78,7 @@ _EXCLUDE_METADATA = shutil.ignore_patterns(
 
 
 def _exclude_hidden_dirs(directory: str, names: list[str]) -> set[str]:
-    """排除 ``.`` 开头的隐藏**目录**（dotfile 不受影响，保留给具体模式处理）.
+    """排除 ``.`` 开头的隐藏**目录** （dotfile 不受影响，保留给具体模式处理）.
 
     自动跳过 ``.pnpm-store``/``.pnpm``/``.cnb``/``.codeup``/``.claude``/``.cache``
     等本地工具缓存与配置目录——此类目录体积大、与运行无关且路径可超
@@ -114,7 +96,7 @@ def _merge_ignore_fns(
 ) -> Callable[..., set[str]]:
     """合并多个 ignore 函数为并集返回的单一函数.
 
-    ``shutil.ignore_patterns`` 返回的函数签名 ``（directory, names) -> set[str]``，
+    ``shutil.ignore_patterns`` 返回的函数签名 `` （directory, names) -> set[str]``，
     合并后对同一 ``(directory, names)`` 取所有函数返回集的并集。
     """
 
@@ -209,7 +191,7 @@ def copy_source(  # noqa: PLR0913
     ``data_dirs`` 为 ``[tool.fspack] data-dirs`` 配置的数据资源目录树（相对
     ``project_dir`` 的 POSIX 路径，如 ``src/fspack/assets/templates``）。
     这些目录树内的元数据/文档文件（``pyproject.toml``/``*.md``/``uv.lock`` 等）
-    不被排除，仅应用 ``_EXCLUDE_ALWAYS``（构建产物/缓存/IDE 等）。
+    不被排除，仅应用 ``_EXCLUDE_ALWAYS`` （构建产物/缓存/IDE 等）。
     用于含子项目作为资源的场景（如 fspack 自身的 ``assets/templates/`` 含完整
     项目模板，其 ``pyproject.toml``/``README.md`` 是模板必需文件，不能剥离）。
 
@@ -241,7 +223,7 @@ def _build_frontend_prune_fn(
 ) -> Callable[[Path, list[str]], set[str]]:
     """构造前端裁剪函数：前端根目录下仅保留产物路径上的条目.
 
-    返回 ``(dir_resolved, names) -> set[str]``（接收已 resolve 的目录路径，
+    返回 ``(dir_resolved, names) -> set[str]`` （接收已 resolve 的目录路径，
     与 :func:`_build_ignore_fn` 共享 resolve 结果避免重复系统调用）：
 
     - 目录即前端根：保留各产物目录相对根的首段名（``deploy``/``dist``），
@@ -394,7 +376,7 @@ def _sync_tree(src: Path, dst: Path, ignore_fn: Callable[..., set[str]]) -> None
     """增量同步 src 到 dst，保留 dst 中的 ``__pycache__`` 以复用 .pyc 缓存.
 
     1. 删除 dst 中 src 没有的文件/目录（``__pycache__`` 除外）；
-    2. 复制 src 中的文件——mtime_ns + size 相同时跳过 ``copy2``（避免重复磁盘写），
+    2. 复制 src 中的文件——mtime_ns + size 相同时跳过 ``copy2`` （避免重复磁盘写），
        否则用 ``copy2`` 覆盖（保留 mtime 供 compileall 增量判断）。
 
     用 :func:`os.scandir` 替代 :meth:`Path.iterdir`：``DirEntry.stat`` 复用
@@ -432,7 +414,7 @@ def _sync_entry(
     dst_item: Path,
     ignore_fn: Callable[..., set[str]],
 ) -> None:
-    """同步单个 ``src_entry`` 到 ``dst_item``（从 :func:`_sync_tree` 拆分，降低分支数）.
+    """同步单个 ``src_entry`` 到 ``dst_item`` （从 :func:`_sync_tree` 拆分，降低分支数）.
 
     - 目录：递归 :func:`_sync_tree`
     - 已存在文件：mtime_ns + size 相同跳过，否则 ``copy2`` 覆盖

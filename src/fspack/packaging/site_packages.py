@@ -27,7 +27,7 @@ def find_site_packages(dist_dir: Path) -> Path | None:
     """在 dist 目录下定位 site-packages 目录，找不到返回 None.
 
     按 :data:`SITE_PACKAGES_GLOBS` 中的 glob 模式依次查找，返回首个存在且
-    为目录的匹配项。site-packages 统一平铺到 ``dist/site-packages``（与
+    为目录的匹配项。site-packages 统一平铺到 ``dist/site-packages`` （与
     ``dist/runtime`` 平级）。
     """
     for pattern in SITE_PACKAGES_GLOBS:

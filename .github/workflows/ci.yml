@@ -225,7 +225,7 @@ jobs:
         run: uv sync --frozen --extra docs
 
       - name: Build docs
-        run: uv run sphinx-build -b html docs docs/_build/html
+        run: uv run sphinx-build -b html docs docs/_build/html -W --keep-going
 
   # ===== 端到端（真实构建/运行）：独立 job，不计入主门禁 =====
   # 覆盖单测 mock 层无法验证的链路：真实镜像下载运行时与依赖、产物执行为冒烟、

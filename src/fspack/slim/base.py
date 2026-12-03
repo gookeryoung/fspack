@@ -1,7 +1,7 @@
 """fspack 精简打包 facade：从 spec/unpack 两个模块 re-export 公开 API.
 
 本模块是 :mod:`fspack.slim.base` 的入口与 API 索引，无业务逻辑。原
-``base.py``（526 行）按职责拆分到两个模块：
+``base.py`` （526 行）按职责拆分到两个模块：
 
 - :mod:`fspack.slim.spec`：``SlimSpec`` 抽象基类 + ``WheelInfo`` + 注册表
   （``register_spec``/``get_spec``/``classify_entry``）+ ``normalize_name``

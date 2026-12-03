@@ -188,7 +188,7 @@ def _format_requires_python(python_version: str) -> str:
     - ``3.8`` → ``>=3.8``
     - ``3.10`` → ``>=3.10``
     - ``3.11`` → ``>=3.11``
-    - ``3.13t`` → ``>=3.13``（free-threaded build 的 t 后缀仅影响运行时
+    - ``3.13t`` → ``>=3.13`` （free-threaded build 的 t 后缀仅影响运行时
         选择，``requires-python`` 不区分 t 变体，标准版与 free-threaded
         版本号主体相同，``>=3.13`` 同时匹配两者）
     """

@@ -5,7 +5,7 @@
 做解析，400 个 wheel 的缓存目录实测 1.5–2.7s——比真正下载还慢，且空缓存场景
 里这次预检注定失败（纯浪费）。
 
-本模块用 ``uv pip compile --no-index``（Rust/PubGrub，热缓存约 40ms）只做
+本模块用 ``uv pip compile --no-index`` （Rust/PubGrub，热缓存约 40ms）只做
 **本地**解析，再把 ``name==version`` 映射回 cache_dir / find-links 中的
 wheel 文件（按目标 Python/ABI/平台 tag 精确匹配）。凡不能确定的情形一律
 返回 ``None`` 交由原 pip 预检处理，正确性优先：
@@ -92,7 +92,7 @@ def _scan_local(dirs: Sequence[Path]) -> tuple[dict[str, list[Path]], bool]:
 
 
 def _py_target(py_version: str) -> tuple[str, int, str] | None:
-    """目标 (major, minor, abi)；free-threaded（t 后缀）返回 ``None``（不打快路径）."""
+    """目标 (major, minor, abi)；free-threaded（t 后缀）返回 ``None`` （不打快路径）."""
     if py_version.endswith("t"):
         return None
     base = py_version.split(".")[:2]
@@ -210,7 +210,7 @@ def _try_local_resolution(filtered: Sequence[str], ctx: DownloadContext) -> list
 
     Returns:
         - ``list[Path]``：本地缓存可完整满足，调用方可直接使用（不再跑 pip 预检）
-        - ``[]``：顶层包在本地目录中**全部缺失**（且无 sdist），pip 预检必然失败，
+        - ``[]``：顶层包在本地目录中**全部缺失** （且无 sdist），pip 预检必然失败，
           调用方应直接走在线下载/离线报错
         - ``None``：本地无法判定（缺 uv、远程 find-links、映射不确定等），
           调用方回退到原 pip ``--no-index`` 预检

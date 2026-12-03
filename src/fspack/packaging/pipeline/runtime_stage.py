@@ -187,7 +187,7 @@ def _slim_runtime(ctx: BuildContext, has_tkinter: bool) -> None:
 
     - A. strip ``libpython3.X.so.1.0`` 调试符号（省 ~34MB）
     - B. 删 ``python/bin/python3.X`` 二进制（省 ~53MB，loader 用 dlopen 不需要它）
-    - C. 删 ``python/include/`` 与 ``python/share/``（省 ~9MB）
+    - C. 删 ``python/include/`` 与 ``python/share/`` （省 ~9MB）
     - D. 非 tkinter 项目剥离 Tcl/Tk 运行时（省 ~9MB）
 
     必须在 :func:`compile_stage._compile_user_sources` 之后调用：``_precompile_pyc``

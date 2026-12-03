@@ -6,39 +6,21 @@ import argparse
 import os
 from pathlib import Path
 
+from fspack.core.devdirs import DEV_DIRS
+
 __all__ = ["discover_subprojects"]
 
-# 递归扫描子项目时跳过的目录名。
-# 与 analyzer._EXCLUDED_DIRS 语义不同：本集合用于"找 pyproject.toml"（不进入
-# .venv/dist/build 等），_EXCLUDED_DIRS 用于"扫描 .py/.qml 源码"（额外排除
-# examples/tests/docs/templates 等开发期目录）。两者各自独立维护，不强行合并
-# 以避免语义混淆。
-_RECURSIVE_SKIP_DIRS: frozenset[str] = frozenset(
-    {
-        "dist",
-        "build",
-        ".git",
-        "__pycache__",
-        ".venv",
-        ".tox",
-        ".fspack",
-        ".trae",
-        ".pytest_cache",
-        ".ruff_cache",
-        ".mypy_cache",
-        ".pyrefly_cache",
-        ".uv-cache",
-        "htmlcov",
-        "node_modules",
-    }
-)
+# 递归扫描子项目时跳过的目录名：直接复用 core 的通用开发期目录集合。
+# 与 analyzer._EXCLUDED_DIRS 语义不同：本集合只用于“找 pyproject.toml”，
+# 后者还额外排除 examples/tests/docs/templates 等开发期源码目录。
+_RECURSIVE_SKIP_DIRS: frozenset[str] = DEV_DIRS
 
 
 def discover_subprojects(root: Path) -> list[Path]:
     """递归扫描 root 目录下所有含 ``pyproject.toml`` 的子项目（含 root 自身）.
 
     跳过 :data:`_RECURSIVE_SKIP_DIRS` 中的开发期目录（如 ``.venv``/``dist``/
-    ``build``/``.git``），避免误识别这些目录下的 ``pyproject.toml``（如
+    ``build``/``.git``），避免误识别这些目录下的 ``pyproject.toml`` （如
     ``.venv`` 内 pip 的 ``pyproject.toml``）。
 
     返回按路径字母序排序的子项目目录列表（含 root 自身，若 root 含

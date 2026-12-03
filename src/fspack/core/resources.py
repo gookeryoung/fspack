@@ -27,7 +27,7 @@ def resource_path(*parts: str) -> Path:
 def templates_root(role: str) -> Path:
     """返回 ``resources/templates/<role>`` 的绝对路径.
 
-    :param role: ``"init"``（``fsp init`` 内联模板）或 ``"doctor"``（富示例模板）
+    :param role: ``"init"`` （``fsp init`` 内联模板）或 ``"doctor"`` （富示例模板）
     :raises ValueError: 未知角色
     """
     if role not in _TEMPLATE_ROLES:

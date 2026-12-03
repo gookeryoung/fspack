@@ -46,7 +46,7 @@ def default_variables(
 
     项目名规范化：
 
-    - 入口模块名：连字符 ``-`` 转下划线 ``_``（如 ``my-app`` → ``my_app``）
+    - 入口模块名：连字符 ``-`` 转下划线 ``_`` （如 ``my-app`` → ``my_app``）
     - 仅作为 Python 模块名规范，``project_name`` 本身不转换（保留 PyPI 包名）
     """
     if entry_module is None:
@@ -89,7 +89,7 @@ def render_template(template: Template, variables: dict[str, str]) -> dict[Path,
     :raises TemplateRenderError: 任意文件渲染失败
 
     ``rel_path`` 与 ``content`` 均用 :func:`render_string` 替换占位符。
-    ``rel_path`` 渲染后转 :class:`pathlib.Path`（POSIX 风格路径自动适配平台）。
+    ``rel_path`` 渲染后转 :class:`pathlib.Path` （POSIX 风格路径自动适配平台）。
     """
     rendered: dict[Path, str] = {}
     for file in template.files:

@@ -130,7 +130,7 @@ class NuitkaProgress:
 
         **超时防护**：``timeout`` 秒后子进程未退出则终止整个进程树。默认值不在
         函数定义时绑定（避免绕过 :func:`_C` dispatch 使 monkeypatch 失效），
-        None 时运行时 dispatch compile 层 ``_COMPILE_TIMEOUT``（默认 600s），
+        None 时运行时 dispatch compile 层 ``_COMPILE_TIMEOUT`` （默认 600s），
         可通过调用参数显式覆盖。
 
         **死锁防护**：drain 线程持续 ``os.read`` 消费 PIPE 防止 PIPE 缓冲区满
@@ -247,11 +247,11 @@ class NuitkaProgress:
         """并行编译 .py 文件，返回 (成功编译的文件集合, 失败文件路径列表).
 
         用 dispatch 的 ThreadPoolExecutor（compile 层 patch 后的类，供测试注入 mock）
-        并行调 nuitka ``--mode=module``（subprocess 释放 GIL，线程足够并行）。
+        并行调 nuitka ``--mode=module`` （subprocess 释放 GIL，线程足够并行）。
         ``max_workers = min(cpu_count, _MAX_COMPILE_WORKERS)`` 平衡并行收益与
         Windows 资源限制。常量均通过 :func:`_C` dispatch，保证 monkeypatch 生效。
 
-        **每进程 --jobs 调整**：单进程串行时 ``--jobs=cpu_count``（全核 gcc 并行）；
+        **每进程 --jobs 调整**：单进程串行时 ``--jobs=cpu_count`` （全核 gcc 并行）；
         并行时改为 ``--jobs = max(1, cpu_count // max_workers)``，使总 gcc 进程数 ≈ cpu_count，
         避免 ``max_workers * cpu_count`` 过度超订导致内存膨胀/OOM。
 
@@ -266,7 +266,7 @@ class NuitkaProgress:
         - ``--no-pyi-file``：不生成 .pyi 类型存根（运行时不需要）
         - ``--remove-output``：编译后删除临时构建文件（.build/ 目录）
         - ``--jobs=N``：单进程内 C 编译并行度
-        - ``--mingw64 --experimental=force-mingw64``（Windows：``compiler=mingw``
+        - ``--mingw64 --experimental=force-mingw64`` （Windows：``compiler=mingw``
           强制 winlibs 无视 MSVC；``compiler=auto`` 时仅 py>=3.13 且无 MSVC）：
           强制 scons 走 winlibs gcc 而非 zig/MSVC——zig 编译的 .pyd 可能
           损坏（returncode==0、文件已生成，运行时访问违例 0xC0000005）。
@@ -288,7 +288,7 @@ class NuitkaProgress:
         （``as_completed`` 迭代）聚合，无共享可变状态竞争。``completed_count`` 用 list
         容器：主线程写、心跳线程读，GIL 下 int 读写原子。
 
-        **异常传播**：worker 内 ``_stream_compile`` 抛 ``OSError``（Popen 启动失败）
+        **异常传播**：worker 内 ``_stream_compile`` 抛 ``OSError`` （Popen 启动失败）
         时按"退出码非零"等价结果处理（仅告警记入失败列表），不中断其余文件编译；
         非 ``OSError`` 异常经 ``future.result()`` 重抛，``with`` 块 ``__exit__`` 的
         ``shutdown(wait=True)`` 等待在途任务后传播，传播前尽力取消排队任务。
@@ -310,7 +310,7 @@ class NuitkaProgress:
         def _compile_one(py_file: Path) -> tuple[Path, int]:
             """单文件编译 worker：调 nuitka --mode=module，返回 (文件路径, 退出码).
 
-            ``_stream_compile`` 内 ``Popen`` 抛 ``OSError``（如 py_exe 不存在、
+            ``_stream_compile`` 内 ``Popen`` 抛 ``OSError`` （如 py_exe 不存在、
             系统句柄耗尽）时按"退出码非零"等价结果处理（返回 -1），与
             "单文件失败仅告警不中断构建"的承诺一致，不向上重抛中断整个构建。
             """

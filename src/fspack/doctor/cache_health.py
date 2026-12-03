@@ -4,7 +4,7 @@
 (:mod:`fspack.doctor.cache` 的 ``fsp cache status``/``fsp cache clean``) 与
 诊断项 (:func:`fspack.doctor.envs._check_cache_integrity`) 复用：
 
-- wheels 扫描/清理：:func:`_scan_cache_health`（损坏/stale/orphan 三维识别，
+- wheels 扫描/清理：:func:`_scan_cache_health` （损坏/stale/orphan 三维识别，
   两遍法避免 O(deps×wheels) 次 stat）与 :func:`_clean_cache_issues`
 - 6 类非 wheels 扫描器：embed/standalone/nuitka/loaders/ccache/tkinter，
   统一返回 :class:`fspack.doctor.models.CacheHealthReport`
@@ -14,9 +14,9 @@
 设计要点：
 
 - 损坏文件（zip/tar 结构非法、PE 头缺失、空文件）默认只报告不删除；扫描器
-  仅在 ``delete_corrupt=True``（``_clean_cache_by_type`` 非 dry_run 清理路径
+  仅在 ``delete_corrupt=True`` （``_clean_cache_by_type`` 非 dry_run 清理路径
   传入）时才 best-effort 删除，status/dry-run 只读路径无删除副作用。
-- 完整性三态检查委托 :mod:`fspack.doctor.integrity`，``None``（IO 异常无法
+- 完整性三态检查委托 :mod:`fspack.doctor.integrity`，``None`` （IO 异常无法
   判定）不计损坏也不删除，仅记 warning 日志。
 - 过期文件（如版本不在 ``KNOWN_*_VERSIONS`` 的旧 embed zip）扫描期不删除，
   由 ``_clean_cache_by_type(..., include_stale=True)`` 显式清理。
@@ -63,14 +63,14 @@ __all__ = [
 _EMBED_ZIP_RE = re.compile(r"^python-(\d+\.\d+\.\d+)-embed-amd64\.zip$")
 
 # standalone tar.gz 文件名：``cpython-<version>+<tag>-<platform_triplet>-install_only.tar.gz``
-# platform triplet 含多段 ``-``（如 ``x86_64-unknown-linux``/``x86_64-pc-windows-msvc``），
+# platform triplet 含多段 ``-`` （如 ``x86_64-unknown-linux``/``x86_64-pc-windows-msvc``），
 # 用 ``.+`` 贪婪匹配整个 triplet 后回溯定位 ``-install_only.tar.gz`` 后缀
 _STANDALONE_TAR_RE = re.compile(r"^cpython-(\d+\.\d+\.\d+)\+[^-]+-.+-install_only\.tar\.gz$")
 
 # tkinter zip 文件名：``tkinter-<version>.zip``
 _TKINTER_ZIP_RE = re.compile(r"^tkinter-(\d+\.\d+\.\d+)\.zip$")
 
-# nuitka 目录名：``<py_version>``（如 ``3.11.15``），与 ``_build_python_cache_dir`` 一致
+# nuitka 目录名：``<py_version>`` （如 ``3.11.15``），与 ``_build_python_cache_dir`` 一致
 _NUITKA_VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
 # nuitka 解压进行中的宽限期（秒）：目录名匹配版本正则但暂无 python 可执行、
@@ -84,13 +84,13 @@ def _parse_deps_entry(f: Path, corrupt_names: list[str], *, delete_corrupt: bool
 
     供 :func:`_scan_cache_health` 第一遍循环调用，判定规则与其 docstring 一致：
 
-    - 读取失败：``FileNotFoundError``（glob 后被外部删除的竞态）静默跳过；
-      其余 ``OSError``（权限/文件锁等瞬时 IO）warning 后跳过——均不计损坏
+    - 读取失败：``FileNotFoundError`` （glob 后被外部删除的竞态）静默跳过；
+      其余 ``OSError`` （权限/文件锁等瞬时 IO）warning 后跳过——均不计损坏
       也不删除，文件名不追加到 ``corrupt_names``
     - 内容损坏（非 UTF-8 字节、JSON 非法、根对象非 dict、wheels 字段非 list）：
       warning 后把 ``f.name`` 追加到 ``corrupt_names``，仅 ``delete_corrupt=True``
       （清理路径）时 best-effort 删除
-    - 有效：返回 ``(f.name, wheels 中的字符串项列表)``（非字符串项过滤）
+    - 有效：返回 ``(f.name, wheels 中的字符串项列表)`` （非字符串项过滤）
 
     :param f: deps 缓存文件路径
     :param corrupt_names: 损坏文件名收集列表（就地追加，调用方用于报告统计）
@@ -146,19 +146,19 @@ def _scan_cache_health(cache_dir: Path, *, delete_corrupt: bool = False) -> Cach
     扫描规则：
 
     - ``.deps-*.json`` 文件：JSON 结构校验（根对象 dict、wheels 字段 list）。
-      损坏文件记录到 ``corrupt_deps_files``；仅 ``delete_corrupt=True``（清理路径）
+      损坏文件记录到 ``corrupt_deps_files``；仅 ``delete_corrupt=True`` （清理路径）
       时 best-effort 删除（删除失败不影响扫描继续），默认只报告不删除，
       保证 status/dry-run 等只读路径无删除副作用。
     - 有效 deps 文件中 ``wheels`` 列表指向的 wheel 文件名聚合为 ``referenced`` 集合。
       若引用的 wheel 不在 cache_dir 中，该 deps 文件记入 ``stale_deps_files``，
-      缺失的 wheel 名记入 ``missing_wheels``（不删除 deps 文件，由 ``fsp cache clean`` 处理）。
+      缺失的 wheel 名记入 ``missing_wheels`` （不删除 deps 文件，由 ``fsp cache clean`` 处理）。
     - cache_dir 下的 ``*.whl`` 文件聚合为 ``existing`` 集合，未出现在任何 deps
       引用集合中的记入 ``orphan_wheels``，并累加 ``orphan_size_bytes``。
     - 引用检查采用两遍法：第一遍解析全部 deps 收集 referenced 集合，第二遍
       一次 glob 现有 wheel 求差集（orphan = existing - referenced，
       missing = referenced - existing），避免 O(deps×wheels) 次 stat。
 
-    ``OSError``（权限/磁盘 I/O/文件锁）不计为损坏也不删除：可能是瞬时问题，
+    ``OSError`` （权限/磁盘 I/O/文件锁）不计为损坏也不删除：可能是瞬时问题，
     与 :func:`fspack.packaging.wheels.cache._load_deps_cache` 行为一致。
 
     Args:
@@ -230,9 +230,9 @@ def _clean_cache_issues(cache_dir: Path, *, dry_run: bool = False) -> CacheHealt
     - 重新扫描（确保使用最新状态，避免清理期间被外部修改的文件误删）。
       ``dry_run=False`` 时扫描带 ``delete_corrupt=True``，损坏的 ``.deps-*.json``
       在扫描阶段即删除；``dry_run=True`` 时扫描不删除任何文件（纯预览）。
-    - 删除 ``stale_deps_files``（引用缺失 wheel 的 ``.deps-*.json``）：deps 文件
+    - 删除 ``stale_deps_files`` （引用缺失 wheel 的 ``.deps-*.json``）：deps 文件
       指向的 wheel 已不在 cache_dir，下次构建会重新解析依赖，删除安全。
-    - 删除 ``orphan_wheels``（未被任何 deps 引用的 ``*.whl``）：可能来自历史
+    - 删除 ``orphan_wheels`` （未被任何 deps 引用的 ``*.whl``）：可能来自历史
       项目已删除/依赖变更。``dry_run=True`` 时仅扫描不删除，输出待删除列表。
 
     非 dry_run 时损坏的 ``.deps-*.json`` 在 :func:`_scan_cache_health` 阶段已删除，
@@ -246,7 +246,7 @@ def _clean_cache_issues(cache_dir: Path, *, dry_run: bool = False) -> CacheHealt
         cache_dir: wheel 缓存目录。
         :param dry_run: True 时仅扫描不删除，用于 ``fsp cache clean --dry-run`` 预览。
 
-    :return: 清理前的 :class:`CacheHealthReport`（含本次扫描发现的所有问题）。
+    :return: 清理前的 :class:`CacheHealthReport` （含本次扫描发现的所有问题）。
         调用方可基于 ``corrupt_deps_files``/``stale_deps_files``/``orphan_wheels``
         字段统计本次清理量。
     """
@@ -283,11 +283,11 @@ def _scan_embed_health(
     （``python-<version>-embed-amd64.zip``）。扫描规则：
 
     - 损坏 zip（``BadZipFile``/CRC 校验失败）：记入 ``corrupt_files``，仅
-      ``delete_corrupt=True``（清理路径）时扫描期删除
+      ``delete_corrupt=True`` （清理路径）时扫描期删除
     - zip 完整性无法判定（IO 异常，:func:`fspack.doctor.integrity._is_zip_intact`
       返回 ``None``）：跳过判定不删不计，仅 warning 日志
     - 版本不在 :data:`fspack.config.KNOWN_EMBED_VERSIONS` 中的旧版本 zip：
-      记入 ``stale_files``（用户可能保留多版本故不自动删，需 ``--stale`` 启用清理）
+      记入 ``stale_files`` （用户可能保留多版本故不自动删，需 ``--stale`` 启用清理）
     - 非预期文件名（不匹配 ``_EMBED_ZIP_RE``）：跳过（不视为问题，可能是 README）
 
     :param full_verify: True 时 zip 完整性用全量 CRC 校验（``testzip``，慢但
@@ -385,14 +385,14 @@ def _scan_nuitka_health(cache_dir: Path, *, delete_corrupt: bool = False) -> Cac
     """扫描 Nuitka standalone python 缓存目录健康状态.
 
     nuitka 缓存目录 ``~/.fspack/cache/nuitka/`` 下按 py_version 分子目录
-    （如 ``3.11.15/``），每个子目录解压后应含 ``python/python.exe``（Windows）
-    或 ``python/bin/python<minor>``（Linux）。
+    （如 ``3.11.15/``），每个子目录解压后应含 ``python/python.exe`` （Windows）
+    或 ``python/bin/python<minor>`` （Linux）。
 
     扫描规则：
 
     - 子目录名不匹配 ``_NUITKA_VERSION_RE``：跳过（可能是临时文件）
     - 解压目录缺关键 python 可执行：记入 ``corrupt_files``，仅
-      ``delete_corrupt=True``（清理路径）时删除整个子目录；目录 mtime 距今
+      ``delete_corrupt=True`` （清理路径）时删除整个子目录；目录 mtime 距今
       不足 :data:`_NUITKA_EXTRACT_GRACE_SEC` 秒视为另一进程解压进行中，
       跳过判定不删不计（并发竞态防护）
     - 版本不在 :data:`KNOWN_STANDALONE_VERSIONS` 的旧版本子目录：记入
@@ -471,7 +471,7 @@ def _scan_loader_health(cache_dir: Path, *, delete_corrupt: bool = False) -> Cac
     扫描规则：
 
     - 0 字节文件（编译中断残留）：记入 ``corrupt_files``，仅
-      ``delete_corrupt=True``（清理路径）时扫描期删除
+      ``delete_corrupt=True`` （清理路径）时扫描期删除
     - 非 PE 的 exe 文件（缺 MZ 头）：记入 ``corrupt_files``；exe 为 mingw
       编译产物（含 Linux 交叉编译场景），任何平台下都应为 PE。PE 头无法
       判定（IO 异常，:func:`fspack.doctor.integrity._is_pe_file` 返回 ``None``）
@@ -479,7 +479,7 @@ def _scan_loader_health(cache_dir: Path, *, delete_corrupt: bool = False) -> Cac
     - Linux/macOS 路径下无扩展名文件为 ELF/Mach-O loader（无 MZ magic），仅检查非空
 
     loader 文件名是 hash 无版本概念，不识别 ``stale_files``；无引用关系不识别
-    ``orphan_files``（孤儿识别需要遍历所有可能的 cache_key，不可行）。
+    ``orphan_files`` （孤儿识别需要遍历所有可能的 cache_key，不可行）。
     """
     if not cache_dir.is_dir():
         return CacheHealthReport(cache_dir=cache_dir, cache_type="loaders")
@@ -532,12 +532,12 @@ def _scan_ccache_health(cache_dir: Path, *, delete_corrupt: bool = False) -> Cac
 
     扫描规则：
 
-    - ccache 二进制缺失：记入 ``missing_files``（与损坏分列：无文件可删，
+    - ccache 二进制缺失：记入 ``missing_files`` （与损坏分列：无文件可删，
       不计入 ``corrupt_files``，避免渲染"已删除"误导与清理统计虚增）
     - 旧版子目录残留（``ccache-*/``）：记入 ``stale_files``，扫描期不删
       （可能正在被其他进程使用），由 ``--stale`` 显式清理
     - 损坏归档残留（``ccache.tar.xz``/``ccache.zip``）：记入 ``corrupt_files``，
-      仅 ``delete_corrupt=True``（清理路径）时删除
+      仅 ``delete_corrupt=True`` （清理路径）时删除
     """
     if not cache_dir.is_dir():
         return CacheHealthReport(cache_dir=cache_dir, cache_type="ccache")
@@ -589,7 +589,7 @@ def _scan_tkinter_health(
 
     扫描规则：
 
-    - 损坏 zip：记入 ``corrupt_files``，仅 ``delete_corrupt=True``（清理路径）
+    - 损坏 zip：记入 ``corrupt_files``，仅 ``delete_corrupt=True`` （清理路径）
       时扫描期删除；完整性无法判定（IO 异常）跳过不删不计
     - 版本不在 :data:`KNOWN_STANDALONE_VERSIONS` 的旧 zip：记入 ``stale_files``
 
@@ -715,7 +715,7 @@ def _clean_cache_by_type(
     - ``dry_run=True``：仅扫描不删除（扫描器带默认 ``delete_corrupt=False``，
       与 wheels 一致语义，预览结果与实际清理共享同一判定）
     - ``dry_run=False``：扫描带 ``delete_corrupt=True``，损坏文件在扫描阶段删除
-    - ``include_stale=True``：额外清理 ``stale_files``（旧版本 zip/tar/子目录），
+    - ``include_stale=True``：额外清理 ``stale_files`` （旧版本 zip/tar/子目录），
       默认 ``False`` 仅清理损坏与 wheels 的 stale_deps/orphan_wheels
 
     wheels 类型仍委托给 :func:`_clean_cache_issues` 保持向后兼容（其 stale_deps

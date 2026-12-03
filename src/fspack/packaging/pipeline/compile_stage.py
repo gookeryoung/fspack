@@ -400,7 +400,7 @@ def _resolve_project_icon(
 
     优先级：``cli_icon`` > ``project_icon`` > 自动搜索 ``favicon.*`` > 默认 ``app.ico``。
 
-    - Linux 目标：始终返回 ``None``（ELF 无图标资源概念）
+    - Linux 目标：始终返回 ``None`` （ELF 无图标资源概念）
     - 非 ``.ico`` 格式（``.png``/``.jpg`` 等）：调用 :func:`ensure_ico` 转换，
       转换失败（如 Pillow 未安装）回退到默认 ``app.ico``
     - 默认 ``app.ico`` 是 fspack 自带资源，必定存在，无需转换

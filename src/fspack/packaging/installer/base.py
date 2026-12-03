@@ -2,7 +2,7 @@
 
 本模块原为 ``installer.py`` 单文件，子包化后再拆为三层：
 
-- :mod:`fspack.packaging.installer.base`（本模块）：``Installer`` ABC 与通用编排流程
+- :mod:`fspack.packaging.installer.base` （本模块）：``Installer`` ABC 与通用编排流程
   （``build_installer()`` → 校验 → ``build_package``）、阶段/外部工具执行辅助
 - :mod:`fspack.packaging.installer.dist_prep`：dist 准备（``_prepare_dist``）、
   exe 校验、发行包命名、staging 归档
@@ -82,7 +82,7 @@ def _run_tool(
 
     汇聚 dpkg-deb / gpg / makensis / signtool / pkgbuild / hdiutil / codesign
     等外部工具调用的相同 try/except 骨架：``FileNotFoundError`` 转 ``not_found_msg``
-    （工具未安装），``CalledProcessError`` 转 ``{fail_prefix}:\\n{stderr}``（执行失败）。
+    （工具未安装），``CalledProcessError`` 转 ``{fail_prefix}:\\n{stderr}`` （执行失败）。
 
     Args:
         cmd: 命令与参数列表（如 ``["dpkg-deb", "--build", ...]``）
@@ -90,7 +90,7 @@ def _run_tool(
         fail_prefix: 命令执行失败时异常消息前缀（后接 ``:\\n<stderr>``）
         cwd: 子进程工作目录（如 makensis 需在 .nsi 所在目录执行），``None`` 时继承当前目录
         produces: 命令应产出的文件路径，非 ``None`` 时命令成功后校验其存在，
-            缺失抛 ``InstallerError``（makensis 静默失败兜底）
+            缺失抛 ``InstallerError`` （makensis 静默失败兜底）
 
     Raises:
         InstallerError: 工具未找到、命令返回非零、或 ``produces`` 声明的产物缺失

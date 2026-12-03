@@ -9,7 +9,8 @@
 供 :class:`fspack.packaging.runtime.RuntimeDownloader` 使用。
 
 重试策略：
-- 可重试：``URLError``（连接超时/DNS 失败/拒绝连接）、``socket.timeout``（读超时）、
+
+- 可重试：``URLError`` （连接超时/DNS 失败/拒绝连接）、``socket.timeout`` （读超时）、
   ``HTTPError`` 502/503/504（服务端临时错误）、弱网读阶段中断（``ConnectionResetError``、
   ``http.client.RemoteDisconnected``、``http.client.IncompleteRead``）
 - 不可重试：``HTTPError`` 4xx（客户端错误，如 404/403，重试无意义）、其他 ``OSError``
@@ -52,7 +53,7 @@ def _is_retryable_network_error(exc: BaseException) -> bool:
     HTTP 502/503/504（服务端临时错误）、弱网分块读阶段中断（``ConnectionResetError``
     连接被重置、``http.client.RemoteDisconnected`` 服务端提前断开、
     ``http.client.IncompleteRead`` 响应体不完整）。
-    不可重试：HTTP 4xx（客户端错误，如 404/403）、其他 ``OSError``（如磁盘满）。
+    不可重试：HTTP 4xx（客户端错误，如 404/403）、其他 ``OSError`` （如磁盘满）。
 
     ``urllib.error`` 与 ``socket`` 在函数内延迟导入，避免顶部触发 ``urllib.request``
     加载（守护测试 :func:`tests.test_cli.test_builder_import_does_not_load_urllib_request`）。
@@ -163,9 +164,9 @@ class Downloader:
         完整性两道防线（弱网/代理截断响应体时 urllib 可能不抛异常）：
 
         1. **Content-Length 校验**：读循环正常结束但 ``written != total`` 时抛
-           ``http.client.IncompleteRead``（可重试分类），截断文件不落盘为最终产物
+           ``http.client.IncompleteRead`` （可重试分类），截断文件不落盘为最终产物
         2. **原子写入**：先写 ``<dest>.part``，校验通过后 ``replace`` 到 ``dest``，
-           进程被杀/断电等中途退出只留下 ``.part``（缓存按精确文件名命中，
+           进程被杀/断电等中途退出只留下 ``.part`` （缓存按精确文件名命中，
            不会误用半成品），不会污染缓存
 
         ``urllib.request`` / ``rich.progress`` / ``fspack.ui.console`` 在方法内延迟导入：

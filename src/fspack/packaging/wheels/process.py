@@ -52,7 +52,7 @@ def _find_pip_python() -> str:
 
     uv 管理的 venv 默认不含 pip（用 Rust 实现的 ``uv pip``），需回退系统 python。
 
-    每个候选解释器的 ``--version`` 探测加 ``timeout=_PIP_PROBE_TIMEOUT``（15s），
+    每个候选解释器的 ``--version`` 探测加 ``timeout=_PIP_PROBE_TIMEOUT`` （15s），
     候选卡死（网络盘/损坏解释器）时抛 :class:`subprocess.TimeoutExpired` 中断，
     继续探测下一个候选。
 
@@ -201,7 +201,7 @@ def _stream_subprocess(cmd: list[str]) -> subprocess.CompletedProcess[str]:
     使用 ``os.read`` 而非 ``BufferedReader.read1``：前者直接读 fd，不依赖
     ``Popen`` 的缓冲层（``bufsize=0`` 时 stderr 是 ``FileIO`` 无 ``read1`` 方法）。
 
-    **内存保护**：stderr 累积上限 :data:`_STDERR_ACCUM_LIMIT`（4MB），超过后
+    **内存保护**：stderr 累积上限 :data:`_STDERR_ACCUM_LIMIT` （4MB），超过后
     停止累积（继续转发），避免失控的 sdist 构建日志（可达数十 MB）导致内存
     膨胀。错误诊断只需末尾数 KB 即可定位根因。
     """
@@ -275,7 +275,7 @@ def _run_pip(
     ``suppress_error=True`` 时 ``CalledProcessError`` 返回 None（用于 ``--no-index``
     回退路径，调用方据 None 回退到带 index 命令）；``suppress_error=False`` 时转为
     ``DependencyError`` 抛出（含 stderr）。``FileNotFoundError`` 总是转为
-    ``DependencyError``（pip 消失）。
+    ``DependencyError`` （pip 消失）。
 
     ``stream=True`` 时停止 spinner，用 ``_stream_subprocess`` 实时流式输出 pip 的
     stderr 到终端（显示下载进度条），stdout 仍捕获用于解析 wheel 列表。适用于

@@ -13,9 +13,9 @@ from fspack import __version__, cli
 from fspack.cli.help import HELP_SNAPSHOT_PY, HELP_TEXT
 from fspack.config import BuildOptions, get_mirror
 from fspack.core.platform import Platform
-from fspack.packaging.profile_log import ProfileOptions
 from fspack.runner import RunOptions
 from tests._projects import write_project
+from tests._stubs import recording_build
 
 
 def test_import_does_not_pull_logging() -> None:
@@ -194,7 +194,7 @@ def test_build_non_utf8_pyproject_exits_cleanly(tmp_path: Path, capsys: pytest.C
 
 def test_build_unknown_extra_exits_cleanly(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """fsp b --extra 指定未知分组时打印中文错误并以退出码 2 退出（ProjectError 被兜底）."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     with pytest.raises(SystemExit) as excinfo:
         cli.main(["b", str(tmp_path), "--extra", "nope"])
     assert excinfo.value.code == 2
@@ -207,7 +207,7 @@ def test_build_fspack_error_from_build_exits_cleanly(
     """构建流程内部抛 FspackError 子类（如 DependencyError）时同样被 main 兜底为退出码 2."""
     from fspack.core.exceptions import DependencyError
 
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
 
     def fake_build(*_args: Any, **_kwargs: Any) -> None:
         raise DependencyError("wheel 下载失败: connection reset")
@@ -219,51 +219,9 @@ def test_build_fspack_error_from_build_exits_cleanly(
     assert "wheel 下载失败" in capsys.readouterr().err
 
 
-def _make_minimal_project(tmp_path: Path) -> Path:
-    """在 tmp_path 下创建最小可解析项目（pyproject.toml + 入口脚本）.
-
-    cli.main 在 dispatch 到 builder.build 前会调用 ProjectInfo.from_dir
-    读取 [tool.fspack] build_defaults，需要可解析的 pyproject.toml。
-    """
-    return write_project(tmp_path)
-
-
-def _capture_build() -> tuple[dict[str, Any], Any]:
-    """构造 fake_build 与 captured dict，fake_build 签名匹配 builder.build()."""
-    captured: dict[str, Any] = {}
-
-    def fake_build(  # noqa: PLR0913
-        project: Path,
-        mirror: object = None,
-        py_version: str | None = None,
-        dist_dir: Path | None = None,
-        embed_cache: Path | None = None,
-        target: Platform | None = None,
-        options: BuildOptions | None = None,
-        extra_index_urls: tuple[str, ...] = (),
-        find_links: tuple[str, ...] = (),
-        dry_run: bool = False,
-        log_file: Path | None = None,
-        log_format: object = None,
-        profile: ProfileOptions | None = None,
-        auto_clean: bool = False,
-    ) -> None:
-        captured["project"] = project
-        captured["mirror"] = mirror
-        captured["py_version"] = py_version
-        captured["dist_dir"] = dist_dir
-        captured["target"] = target
-        captured["options"] = options
-        captured["extra_index_urls"] = extra_index_urls
-        captured["find_links"] = find_links
-        captured["dry_run"] = dry_run
-
-    return captured, fake_build
-
-
 def test_build_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--mirror", "aliyun"])
     assert called["project"] == tmp_path.resolve()
@@ -271,8 +229,8 @@ def test_build_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_build_default_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     monkeypatch.chdir(tmp_path)
     cli.main(["build"])
@@ -280,8 +238,8 @@ def test_build_default_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_build_custom_py_version(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--py-version", "3.12.3"])
     assert called["py_version"] == "3.12.3"
@@ -336,16 +294,16 @@ def test_build_cli_py_version_overrides_configured_versions(tmp_path: Path, monk
 
 
 def test_build_target_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--target", "linux"])
     assert called["target"] is Platform.LINUX
 
 
 def test_build_target_windows_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--target", "windows"])
     assert called["target"] is Platform.WINDOWS
@@ -353,16 +311,16 @@ def test_build_target_windows_dispatch(tmp_path: Path, monkeypatch: pytest.Monke
 
 def test_build_target_macos_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--target macos` 解析为 Platform.MACOS."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--target", "macos"])
     assert called["target"] is Platform.MACOS
 
 
 def test_build_keep_module_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--keep-module", "PySide2.QtGui", "--keep-module", "PySide2.QtNetwork"])
     assert called["options"].keep_modules == {"PySide2.QtGui", "PySide2.QtNetwork"}
@@ -370,8 +328,8 @@ def test_build_keep_module_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 def test_build_lazy_import_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--lazy-import numpy,pandas` 解析为元组封装到 BuildOptions.lazy_imports."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--lazy-import", "numpy,pandas"])
     assert called["options"].lazy_imports == ("numpy", "pandas")
@@ -379,8 +337,8 @@ def test_build_lazy_import_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 def test_build_lazy_import_default_empty(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """未指定 --lazy-import 时 lazy_imports 为空元组."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].lazy_imports == ()
@@ -388,8 +346,8 @@ def test_build_lazy_import_default_empty(tmp_path: Path, monkeypatch: pytest.Mon
 
 def test_build_icon_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`fspack b <project> --icon <path>` 解析为绝对路径并封装到 BuildOptions.icon."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     icon_abs = tmp_path / "custom.ico"
     cli.main(["b", str(tmp_path), "--icon", str(icon_abs)])
@@ -398,8 +356,8 @@ def test_build_icon_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
 
 def test_build_no_icon_passes_none(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """未指定 --icon 时 BuildOptions.icon 为 None（由 builder 回退到默认 app.ico）."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].icon is None
@@ -407,8 +365,8 @@ def test_build_no_icon_passes_none(tmp_path: Path, monkeypatch: pytest.MonkeyPat
 
 def test_build_pyc_options_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--no-pyc`/`--pyc-strip`/`--no-stdlib-trim` 解析并封装到 BuildOptions."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--no-pyc", "--pyc-strip", "--no-stdlib-trim"])
     assert called["options"].no_pyc is True
@@ -418,8 +376,8 @@ def test_build_pyc_options_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 def test_build_pyc_options_default_false(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """未指定 pyc 选项时 BuildOptions 各开关均为默认值（开启精简与预编译）."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     opts = called["options"]
@@ -435,8 +393,8 @@ def test_build_pyc_options_default_false(tmp_path: Path, monkeypatch: pytest.Mon
 
 def test_build_splash_and_stdlib_zip_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--splash`/`--no-stdlib-zip` 解析并封装到 BuildOptions."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--splash", "--no-stdlib-zip"])
     assert called["options"].splash is True
@@ -445,8 +403,8 @@ def test_build_splash_and_stdlib_zip_dispatch(tmp_path: Path, monkeypatch: pytes
 
 def test_build_splash_and_stdlib_zip_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """未指定时 splash 关闭（默认不启用启动画面）、stdlib zip 化开启."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].splash is False
@@ -455,8 +413,8 @@ def test_build_splash_and_stdlib_zip_default(tmp_path: Path, monkeypatch: pytest
 
 def test_build_slim_stdlib_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--slim-stdlib aggressive` 解析并封装到 BuildOptions；未指定默认 default."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--slim-stdlib", "aggressive"])
     assert called["options"].slim_stdlib == "aggressive"
@@ -467,8 +425,8 @@ def test_build_slim_stdlib_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 def test_build_new_options_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--pyc-optimize`/`--no-site`/`--nuitka` 解析并封装到 BuildOptions."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--pyc-optimize", "2", "--no-site", "--nuitka"])
     assert called["options"].pyc_optimize == 2
@@ -478,8 +436,8 @@ def test_build_new_options_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 def test_build_compiler_flag_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--compiler mingw` 解析并封装到 BuildOptions；未指定默认 auto；非法值 argparse 报错."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--compiler", "mingw"])
     assert called["options"].compiler == "mingw"
@@ -495,7 +453,7 @@ def test_build_compiler_flag_dispatch(tmp_path: Path, monkeypatch: pytest.Monkey
 def test_build_compiler_config_default_and_cli_override(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """[tool.fspack] compiler 作为回退默认，CLI --compiler 显式指定优先覆盖."""
     _make_project_with_fspack_config(tmp_path, '[tool.fspack]\ncompiler = "msvc"\n')
-    called, fake_build = _capture_build()
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     # CLI 未指定：配置默认生效
     cli.main(["b", str(tmp_path)])
@@ -507,7 +465,7 @@ def test_build_compiler_config_default_and_cli_override(tmp_path: Path, monkeypa
 
 def test_build_pyc_optimize_invalid_choice(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--pyc-optimize` 仅接受 0/1/2，非法值 argparse 报错."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     monkeypatch.setattr("fspack.builder.build", lambda *a, **kw: None)
     with pytest.raises(SystemExit):
         cli.main(["b", str(tmp_path), "--pyc-optimize", "3"])
@@ -528,7 +486,7 @@ def test_build_config_defaults_applied_when_cli_silent(tmp_path: Path, monkeypat
         tmp_path,
         "[tool.fspack]\nnuitka = true\npyc_strip = true\nno_site = true\npyc_optimize = 1\nno_pyc = true\nno_stdlib_trim = true\n",
     )
-    called, fake_build = _capture_build()
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     opts = called["options"]
@@ -543,7 +501,7 @@ def test_build_config_defaults_applied_when_cli_silent(tmp_path: Path, monkeypat
 def test_build_cli_flag_overrides_config_pyc_optimize(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """CLI --pyc-optimize 显式指定优先于 [tool.fspack] pyc_optimize 配置."""
     _make_project_with_fspack_config(tmp_path, "[tool.fspack]\npyc_optimize = 1\n")
-    called, fake_build = _capture_build()
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--pyc-optimize", "0"])
     assert called["options"].pyc_optimize == 0
@@ -552,7 +510,7 @@ def test_build_cli_flag_overrides_config_pyc_optimize(tmp_path: Path, monkeypatc
 def test_build_cli_and_config_merged_with_any(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """布尔开关用 any([cli, config]) 合并：配置启用 + CLI 未指定 → 启用."""
     _make_project_with_fspack_config(tmp_path, "[tool.fspack]\nnuitka = true\n")
-    called, fake_build = _capture_build()
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].nuitka is True
@@ -560,8 +518,8 @@ def test_build_cli_and_config_merged_with_any(tmp_path: Path, monkeypatch: pytes
 
 def test_build_cli_nuitka_flag_with_no_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """无 [tool.fspack] 配置时 --nuitka CLI 标志正常生效."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--nuitka"])
     assert called["options"].nuitka is True
@@ -569,8 +527,8 @@ def test_build_cli_nuitka_flag_with_no_config(tmp_path: Path, monkeypatch: pytes
 
 def test_build_config_pyc_optimize_default_when_both_silent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """CLI 与 [tool.fspack] 均未指定 pyc_optimize 时回退到默认值 2."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].pyc_optimize == 2
@@ -706,7 +664,7 @@ def _capture_build_release() -> tuple[dict[str, Any], Any]:
 
 def test_package_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """package 子命令直接调用 installer.build_release，校验参数透传."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     called, fake_build_release = _capture_build_release()
     monkeypatch.setattr("fspack.packaging.installer.build_release", fake_build_release)
     cli.main(["p", str(tmp_path), "--mirror", "aliyun", "--no-build"])
@@ -745,7 +703,7 @@ def test_package_multi_version_from_config(tmp_path: Path, monkeypatch: pytest.M
 
 def test_package_codesign_flag_passthrough(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`fsp p <project> --codesign` 透传到 build_release(codesign=True)."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     called, fake_build_release = _capture_build_release()
     monkeypatch.setattr("fspack.packaging.installer.build_release", fake_build_release)
     cli.main(["p", str(tmp_path), "--codesign"])
@@ -754,7 +712,7 @@ def test_package_codesign_flag_passthrough(tmp_path: Path, monkeypatch: pytest.M
 
 def test_package_format_choices_include_pkg_dmg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--format` choices 含 pkg/dmg，解析后透传到 build_release."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     called, fake_build_release = _capture_build_release()
     monkeypatch.setattr("fspack.packaging.installer.build_release", fake_build_release)
     cli.main(["p", str(tmp_path), "--format", "pkg"])
@@ -804,7 +762,7 @@ def test_parse_lazy_imports_overrides_base() -> None:
 
 def test_invalid_mirror_rejected(tmp_path: Path) -> None:
     """非法 --mirror 在执行期校验失败（SystemExit(2)，与 argparse 退出码一致）."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     with pytest.raises(SystemExit):
         cli.main(["b", str(tmp_path), "--mirror", "nope"])
 
@@ -814,8 +772,8 @@ def test_invalid_mirror_rejected(tmp_path: Path) -> None:
 
 def test_build_extra_index_url_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """--extra-index-url 可多次指定，作为元组透传给 build()."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(
         [
@@ -835,8 +793,8 @@ def test_build_extra_index_url_dispatch(tmp_path: Path, monkeypatch: pytest.Monk
 
 def test_build_find_links_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """--find-links 可多次指定，作为元组透传给 build()."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--find-links", "./wheels", "--find-links", "https://example.com/wheels/"])
     assert called["find_links"] == ("./wheels", "https://example.com/wheels/")
@@ -844,8 +802,8 @@ def test_build_find_links_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPat
 
 def test_build_no_private_sources_defaults_empty(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """未指定 --extra-index-url/--find-links 时传空元组给 build()."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["extra_index_urls"] == ()
@@ -854,8 +812,8 @@ def test_build_no_private_sources_defaults_empty(tmp_path: Path, monkeypatch: py
 
 def test_build_extra_index_url_combined_with_find_links(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """同时指定 --extra-index-url 与 --find-links，二者各自透传."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(
         [
@@ -969,8 +927,8 @@ def test_help_does_not_load_heavy_modules() -> None:
 
 def test_build_require_hashes_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`fsp b <project> --require-hashes` 解析 ns.require_hashes 为 True，封装到 BuildOptions."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--require-hashes"])
     assert called["options"].require_hashes is True
@@ -978,8 +936,8 @@ def test_build_require_hashes_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPat
 
 def test_build_require_hashes_default_false(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """未指定 --require-hashes 时 BuildOptions.require_hashes 为 False."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].require_hashes is False
@@ -988,7 +946,7 @@ def test_build_require_hashes_default_false(tmp_path: Path, monkeypatch: pytest.
 def test_build_require_hashes_config_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """[tool.fspack] require_hashes = true 在 CLI 未指定时作为回退默认值."""
     _make_project_with_fspack_config(tmp_path, "[tool.fspack]\nrequire_hashes = true\n")
-    called, fake_build = _capture_build()
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].require_hashes is True
@@ -996,8 +954,8 @@ def test_build_require_hashes_config_fallback(tmp_path: Path, monkeypatch: pytes
 
 def test_build_lock_and_frozen_flags(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--lock`/`--frozen` 解析为 BuildOptions.lock/frozen；默认均为 False."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].lock is False
@@ -1009,8 +967,8 @@ def test_build_lock_and_frozen_flags(tmp_path: Path, monkeypatch: pytest.MonkeyP
 
 def test_build_no_sbom_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`fsp b <project> --no-sbom` 解析 ns.no_sbom 为 True，封装到 BuildOptions."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--no-sbom"])
     assert called["options"].no_sbom is True
@@ -1018,8 +976,8 @@ def test_build_no_sbom_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_build_no_sbom_default_false(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """未指定 --no-sbom 时 BuildOptions.no_sbom 为 False."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].no_sbom is False
@@ -1028,7 +986,7 @@ def test_build_no_sbom_default_false(tmp_path: Path, monkeypatch: pytest.MonkeyP
 def test_build_no_sbom_config_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """[tool.fspack] no_sbom = true 在 CLI 未指定时作为回退默认值."""
     _make_project_with_fspack_config(tmp_path, "[tool.fspack]\nno_sbom = true\n")
-    called, fake_build = _capture_build()
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].no_sbom is True
@@ -1039,7 +997,7 @@ def test_build_no_sbom_config_fallback(tmp_path: Path, monkeypatch: pytest.Monke
 
 def test_package_sign_exe_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`fsp p <project> --sign-exe` 解析 ns.sign_exe 为 True，透传到 build_release."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     called, fake_build_release = _capture_build_release()
     monkeypatch.setattr("fspack.packaging.installer.build_release", fake_build_release)
     cli.main(["p", str(tmp_path), "--sign-exe", "--sign-exe-certificate", str(tmp_path / "cert.pfx")])
@@ -1048,7 +1006,7 @@ def test_package_sign_exe_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 
 def test_package_sign_exe_certificate_resolved_to_absolute(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--sign-exe-certificate <path>` 解析为绝对路径透传."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     cert = tmp_path / "cert.pfx"
     cert.write_bytes(b"fake cert")
     called, fake_build_release = _capture_build_release()
@@ -1059,7 +1017,7 @@ def test_package_sign_exe_certificate_resolved_to_absolute(tmp_path: Path, monke
 
 def test_package_sign_exe_password_passthrough(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--sign-exe-password <pwd>` 原样透传到 build_release."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     called, fake_build_release = _capture_build_release()
     monkeypatch.setattr("fspack.packaging.installer.build_release", fake_build_release)
     cli.main(
@@ -1132,7 +1090,7 @@ def test_package_sign_exe_password_cli_overrides_config(tmp_path: Path, monkeypa
 
 def test_package_sign_deb_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`fsp p <project> --sign-deb` 解析 ns.sign_deb 为 True，透传到 build_release."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     called, fake_build_release = _capture_build_release()
     monkeypatch.setattr("fspack.packaging.installer.build_release", fake_build_release)
     cli.main(["p", str(tmp_path), "--sign-deb", "--sign-deb-key", "0x12345678"])
@@ -1142,7 +1100,7 @@ def test_package_sign_deb_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 
 def test_package_sign_deb_key_passthrough(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--sign-deb-key <key>` 原样透传到 build_release."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     called, fake_build_release = _capture_build_release()
     monkeypatch.setattr("fspack.packaging.installer.build_release", fake_build_release)
     cli.main(["p", str(tmp_path), "--sign-deb", "--sign-deb-key", "user@example.com"])
@@ -1171,7 +1129,7 @@ def test_package_sign_deb_key_cli_overrides_config(tmp_path: Path, monkeypatch: 
 
 def test_package_sign_deb_without_key_uses_none(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`--sign-deb` 未指定 key 且无配置时 sign_deb_key 为 None（用 GPG 默认密钥）."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     called, fake_build_release = _capture_build_release()
     monkeypatch.setattr("fspack.packaging.installer.build_release", fake_build_release)
     cli.main(["p", str(tmp_path), "--sign-deb"])
@@ -1181,7 +1139,7 @@ def test_package_sign_deb_without_key_uses_none(tmp_path: Path, monkeypatch: pyt
 
 def test_package_no_sign_flags_defaults_off(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """未指定任何签名标志时 sign_exe/sign_deb 均为 False."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     called, fake_build_release = _capture_build_release()
     monkeypatch.setattr("fspack.packaging.installer.build_release", fake_build_release)
     cli.main(["p", str(tmp_path)])
@@ -1368,8 +1326,8 @@ def test_all_subparser_help_render() -> None:
 
 def test_build_open_browser_flag_sets_build_options(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`fsp b <project> --open-browser` 解析为 BuildOptions.open_browser=True."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--open-browser"])
     assert called["options"].open_browser is True
@@ -1381,8 +1339,8 @@ def test_build_no_win7_dll_flag_sets_build_options(tmp_path: Path, monkeypatch: 
     网络受限环境跳过 Win7 组件替换（3.12+ 需从 GitHub 下载重编译版 embed zip），
     避免下载失败阻断构建；产物仅面向 Win8+/Win10+。
     """
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--no-win7-dll"])
     assert called["options"].no_win7_dll is True
@@ -1390,8 +1348,8 @@ def test_build_no_win7_dll_flag_sets_build_options(tmp_path: Path, monkeypatch: 
 
 def test_build_no_win7_dll_default_false(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """无 --no-win7-dll 标志且未配置时默认 False（保持 Win7 兼容注入）."""
-    _make_minimal_project(tmp_path)
-    called, fake_build = _capture_build()
+    write_project(tmp_path)
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].no_win7_dll is False
@@ -1403,7 +1361,7 @@ def test_build_no_win7_dll_config_only(tmp_path: Path, monkeypatch: pytest.Monke
         '[project]\nname = "app"\nversion = "0.1"\n\n[tool.fspack]\nno_win7_dll = true\n', encoding="utf-8"
     )
     (tmp_path / "app.py").write_text("def main():\n    pass\n", encoding="utf-8")
-    called, fake_build = _capture_build()
+    called, fake_build = recording_build()
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])
     assert called["options"].no_win7_dll is True
@@ -1415,7 +1373,7 @@ def test_json_envelope_success(
     """--json 成功：stdout 单行信封，人读输出（含阶段/成功提示）改走 stderr."""
     import json
 
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
     monkeypatch.setattr("fspack.builder.build", lambda *_a, **_k: None)
     cli.main(["--json", "b", str(tmp_path), "--no-log-file"])
     captured = capsys.readouterr()
@@ -1438,7 +1396,7 @@ def test_json_envelope_error(
 
     from fspack.core.exceptions import DependencyError
 
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
 
     def fake_build(*_args: Any, **_kwargs: Any) -> None:
         raise DependencyError("wheel 下载失败: connection reset")
@@ -1463,7 +1421,7 @@ def test_quiet_suppresses_human_output(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """--quiet：抑制步骤/成功/警告，保留错误与 RESULT 结果行."""
-    _make_minimal_project(tmp_path)
+    write_project(tmp_path)
 
     def fake_build(*_args: Any, **_kwargs: Any) -> None:
         from fspack.ui.console import console
@@ -1482,3 +1440,22 @@ def test_quiet_suppresses_human_output(
     assert "不应出现的警告" not in captured.err
     assert "应保留的错误" in captured.err
     assert "RESULT ok total=1.0s artifacts=1" in captured.err
+
+
+def test_manifest_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """manifest 子命令按 manifest_action 分发到 generate/diff/help."""
+    import argparse
+
+    from fspack.cli.commands import manifest
+
+    calls: list[str] = []
+    monkeypatch.setattr(manifest, "_run_generate", lambda ns: calls.append("generate"))
+    monkeypatch.setattr(manifest, "_run_diff", lambda ns: calls.append("diff"))
+
+    manifest._run_manifest(argparse.Namespace(manifest_action="generate"))
+    manifest._run_manifest(argparse.Namespace(manifest_action="d"))
+    assert calls == ["generate", "diff"]
+
+    with pytest.raises(SystemExit) as excinfo:
+        manifest._run_manifest(argparse.Namespace(manifest_action=None))
+    assert excinfo.value.code == 0

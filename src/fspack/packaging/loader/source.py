@@ -9,7 +9,7 @@
 ``MacLoader.generate_source`` 用字符串替换填充。
 
 入口脚本路径在运行时从 ``<exe_dir>/<exe_basename>.entry`` 文件读取（多入口模式），
-回退到 ``<exe_dir>/.entry``（单入口模式，向后兼容）。构建时为每个入口写对应
+回退到 ``<exe_dir>/.entry`` （单入口模式，向后兼容）。构建时为每个入口写对应
 ``<name>.entry`` 文件，使 loader 源码仅依赖 ``py_xy`` 与平台，可按
 ``(py_xy, app_type, platform)`` 缓存跨项目复用。
 

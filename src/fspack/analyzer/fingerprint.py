@@ -22,6 +22,8 @@ from operator import attrgetter
 from pathlib import Path
 from typing import Any, Protocol
 
+from fspack.core.devdirs import DEV_DIRS
+
 
 class _HashLike(Protocol):
     """具有 ``update`` 方法的类哈希对象协议（BLAKE2b/SHA256 等）."""
@@ -38,23 +40,8 @@ __all__ = [
     "source_fingerprint",
 ]
 
-_EXCLUDED_DIRS = frozenset(
+_EXCLUDED_DIRS = DEV_DIRS | frozenset(
     {
-        "dist",
-        "build",
-        ".git",
-        "__pycache__",
-        ".venv",
-        ".tox",
-        ".fspack",
-        ".trae",
-        ".pytest_cache",
-        ".ruff_cache",
-        ".mypy_cache",
-        ".pyrefly_cache",
-        ".uv-cache",
-        "htmlcov",
-        "node_modules",
         # 开发期目录：非运行时代码，扫描会导致误报依赖
         "examples",
         "tests",
@@ -127,10 +114,10 @@ def source_fingerprint(src_dir: Path, data_dirs: tuple[str, ...] = ()) -> str:
     单独 ``stat`` 系统调用。条目按名称排序（``attrgetter("name")`` 代替
     lambda 微优化），保证跨平台/文件系统的指纹确定性。
 
-    **性能优化点**（相对原版递归实现约 15% 提速，从 cProfile 实测：
+    **性能优化点** （相对原版递归实现约 15% 提速，从 cProfile 实测：
     函数调用次数 119K → 64K）：
 
-    - 纯字符串路径：递归时直接传 ``entry.path``（str）而非构造
+    - 纯字符串路径：递归时直接传 ``entry.path`` （str）而非构造
       ``Path(entry.path)``，消除每层 Path 对象开销。
     - f-string 前缀拼接：``f"{prefix}/{name}"`` 替代 ``(*rel_parts, name)``
       元组拼接 + ``"/".join``，省掉中间元组对象。
@@ -141,7 +128,7 @@ def source_fingerprint(src_dir: Path, data_dirs: tuple[str, ...] = ()) -> str:
     实现中略快（约 10-20%），且 ``digest_size=32`` 输出 64 hex 字符与
     SHA-256 长度一致，缓存键文件名兼容。BLAKE2b 抗碰撞性足够用于缓存键场景。
 
-    需要构建级复用时请用 :func:`cached_source_fingerprint`（stamp 键计算等
+    需要构建级复用时请用 :func:`cached_source_fingerprint` （stamp 键计算等
     同一构建内多次调用同一目录的场景）。
     """
     h = hashlib.blake2b(digest_size=32)
@@ -159,7 +146,7 @@ def cached_source_fingerprint(src_dir: Path, data_dirs: tuple[str, ...] = ()) ->
     各算一次全树指纹，缓存命中场景（stamp 命中早退、dist/src 未被修改）下
     第二次直接复用，省一次全树扫描。
 
-    **失效约定**（防脏缓存优先于收益）：构建流程会修改 ``dist/src`` 树
+    **失效约定** （防脏缓存优先于收益）：构建流程会修改 ``dist/src`` 树
     （Nuitka 编译删 .py、pyc 剥离删 .py），修改后必须调用
     :func:`clear_fingerprint_cache` 失效缓存：
 
@@ -215,7 +202,7 @@ def _walk_recursive(
 ) -> None:
     """depth-first 递归遍历，直接向哈希器写入 ``(rel|mtime|size)\\n`` 条目.
 
-    纯字符串路径版本：递归时传 ``entry.path``（str），相对路径拼接用
+    纯字符串路径版本：递归时传 ``entry.path`` （str），相对路径拼接用
     ``f"{prefix}/{name}"``，省掉原版 ``Path(entry.path)`` 构造与
     ``(*rel_parts, name)`` 元组拼接 + ``"/".join``。条目按名称排序
     （``attrgetter("name")`` 替代 lambda），保证跨平台确定性。

@@ -5,7 +5,7 @@
 保持公开 API 不变。
 
 依赖 :mod:`fspack.config.versions` 提供默认 Python 版本（:data:`DEFAULT_PY_VERSION`
-等），:mod:`fspack.config.parsing` 提供 :func:`parse_project`（在
+等），:mod:`fspack.config.parsing` 提供 :func:`parse_project` （在
 :meth:`ProjectInfo.from_dir` 中延迟导入打破循环依赖）。
 """
 
@@ -302,7 +302,7 @@ class SlimRules:
     优先级：``include`` > ``exclude`` > spec 自动分类。
 
     glob 模式用 :func:`fnmatch.fnmatchcase` 匹配 wheel 内 POSIX 相对路径，
-    ``*`` 匹配任意字符含 ``/``（如 ``PySide6/translations/*`` 匹配子目录文件）。
+    ``*`` 匹配任意字符含 ``/`` （如 ``PySide6/translations/*`` 匹配子目录文件）。
     """
 
     include: tuple[str, ...] = ()
@@ -517,6 +517,7 @@ class BuildOptions:
     将原 ``build()`` 的 8 个开关参数聚合为一个 dataclass，便于扩展与透传。
 
     字段：
+
     - ``keep_modules``：显式保留的子模块集合（如 ``{"PySide2.QtGui"}``）
     - ``icon``：exe 图标路径，覆盖项目配置与自动搜索
     - ``no_stdlib_trim``：关闭标准库精简（默认剥离 Linux standalone 无用模块）

@@ -1,6 +1,6 @@
 """控制台输出：rich 彩色日志与构建步骤进度显示.
 
-本模块同时承载 :class:`CICompat`（CI 环境兼容 shim）：它依赖 rich，位于
+本模块同时承载 :class:`CICompat` （CI 环境兼容 shim）：它依赖 rich，位于
 本模块（``_compat`` 仅保留 ``override``/``tomllib`` 零第三方依赖的 shim，
 避免仅需 ``override`` 的模块连带加载 rich）。
 
@@ -127,7 +127,7 @@ class CICompat:
     def is_legacy_windows_console(stream: IO[str] | None = None) -> bool:
         """检测是否 Win7 等旧版 Windows 的 legacy 控制台（无 VT 处理）.
 
-        判定条件：Windows 平台 + ``stream``（默认 stdout）为真实 tty +
+        判定条件：Windows 平台 + ``stream`` （默认 stdout）为真实 tty +
         控制台不支持 VT 转义（Win7/8 的 conhost；Win10+ 默认开启）。重定向
         输出（管道/文件，含 pytest capture）不算——宽度补偿只针对真实控制台
         显示，rich 对重定向流本就退化为纯文本无盒线布局问题。
@@ -198,7 +198,7 @@ class StageLogHandler(logging.Handler):
     - 级别用等宽的 5 列文本标记（``DEBUG``/``INFO ``/``WARN ``/``ERROR``）
       加 1 个空格，正文一律从第 7 列开始，续行用等宽空格对齐到同一列；
     - 时间戳默认不显示：阶段完成行本身带耗时，逐行时间戳只挤占左半屏；
-      ``-v`` 才补 ``HH:MM:SS``（排查 ``[pip]``/``[loader]`` 输出时序时有用）；
+      ``-v`` 才补 ``HH:MM:SS`` （排查 ``[pip]``/``[loader]`` 输出时序时有用）；
     - 正文按目录段/空格折行（:func:`fspack.core.logutil.wrap_message`），CJK 按
       2 列计宽，绝不把文件名劈成两半；
     - 颜色只作辅助：重定向、CI 与日志文件里 rich 会自动去掉 ANSI，级别
@@ -218,7 +218,7 @@ class StageLogHandler(logging.Handler):
 
         :param ui_console: 输出目标（:attr:`ConsoleUI.rich`）。
         :param level: handler 级别过滤。
-        :param show_time: True 时前缀补 ``HH:MM:SS``（``-v`` 场景）。
+        :param show_time: True 时前缀补 ``HH:MM:SS`` （``-v`` 场景）。
         """
         super().__init__(level=level)
         self._ui_console = ui_console
@@ -404,7 +404,7 @@ class ConsoleUI:
     def setup_output(self, *, machine: bool = False, quiet: bool = False) -> None:
         """按输出场景重建人类可读 Console.
 
-        - ``machine``（``--json``）：stdout 专供机读信封，人读进度改走 stderr；
+        - ``machine`` （``--json``）：stdout 专供机读信封，人读进度改走 stderr；
         - 否则仅在 **stdout 被重定向（非 TTY）** 时改走 stderr，交互终端
           保持原有观感；
         - ``quiet``：抑制阶段骨架、成功/警告与进度条，只留错误和 RESULT。

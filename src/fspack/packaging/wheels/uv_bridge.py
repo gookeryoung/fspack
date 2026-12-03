@@ -82,7 +82,7 @@ def _uv_python_platform(platform_tags: Sequence[str]) -> str:
 
     uv 仅接受 ``windows``/``linux``/``macos`` 三值，映射规则（按优先级）：
 
-    - 任一 tag 含 ``win``（如 ``win_amd64``/``win32``）→ ``windows``
+    - 任一 tag 含 ``win`` （如 ``win_amd64``/``win32``）→ ``windows``
     - 任一 tag 以 ``macosx`` 开头（如 ``macosx_11_0_arm64``）→ ``macos``
     - 其余（manylinux/musllinux 等）→ ``linux``
 
@@ -135,7 +135,7 @@ def _convert_uv_output_to_pip_format(uv_output: str) -> str:
         uv_output: uv pip download 的 stdout + stderr 合并文本.
 
     Returns:
-        pip 兼容格式文本，每行 ``Saved <name>.whl``（去重保序）.
+        pip 兼容格式文本，每行 ``Saved <name>.whl`` （去重保序）.
     """
     names: list[str] = []
     seen: set[str] = set()
@@ -174,7 +174,7 @@ def _resolve_with_uv(ctx: DownloadContext, packages: Sequence[str], *, generate_
     无法处理的复杂依赖图（避免 ``resolution-too-deep``）。
 
     ``--python-version``/``--python-platform`` 让 uv 按目标环境解析；
-    ``--no-header`` 去除注释头部。uv 路径取自 ``ctx.uv_path``（编排层
+    ``--no-header`` 去除注释头部。uv 路径取自 ``ctx.uv_path`` （编排层
     ``_download_online`` 探测 ``_find_uv()`` 后填充）。
 
     ``generate_hashes=True`` 时附加 ``--generate-hashes``，uv 输出形如::

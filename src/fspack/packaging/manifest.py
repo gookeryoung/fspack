@@ -434,7 +434,7 @@ def _category_count(entries: list[ManifestEntry]) -> dict[str, dict[str, int]]:
 
 
 def _entry_from_dict(d: dict[str, Any]) -> ManifestEntry:
-    """从字典构造 :class:`ManifestEntry`（兼容字段缺失场景）."""
+    """从字典构造 :class:`ManifestEntry` （兼容字段缺失场景）."""
     return ManifestEntry(
         path=str(d.get("path", "")),
         size=int(d.get("size", 0)),

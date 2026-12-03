@@ -43,8 +43,8 @@ pre-compiled bytecode for fast startup.
    adr/0002-project-layout
    changelog
 
-30-Second Quick Start
-=====================
+Getting Started
+===============
 
 .. code-block:: bash
 
@@ -53,51 +53,8 @@ pre-compiled bytecode for fast startup.
    fsp b                    # Produces dist/your-app.exe
    fsp p                    # Produces dist/release/your-app-setup.exe
 
-Installation
-============
-
-.. code-block:: bash
-
-   pip install fspack
-
-Or with uv_:
-
-.. code-block:: bash
-
-   uv add fspack
-
-.. _uv: https://docs.astral.sh/uv/
-
-Usage
-=====
-
-From your Python project root (with ``pyproject.toml``):
-
-.. code-block:: bash
-
-   fsp b    # Build: produces dist/<name>.exe and dist/runtime/
-   fsp r    # Run and verify
-   fsp p    # Create installer: produces dist/release/<name>-setup.exe
-   fsp c    # Clean up dist/
-
-Specify project directory and options:
-
-.. code-block:: bash
-
-   fsp b /path/to/project --mirror aliyun --py-version 3.11.9 --target windows
-
-Full command reference: :doc:`user/cli`. Configuration options: :doc:`user/configuration`.
-
-Development
-===========
-
-.. code-block:: bash
-
-   uv sync                       # Install dev dependencies (lint + test + docs)
-   make go                       # F1: lint + typecheck + full fast test suite
-   make pre-push                 # F2: before commit (adds Linux-platform typecheck)
-   make check                    # F3: coverage + full local gates
-
-Run ``make help`` for all shortcuts. The full OS × Python matrix and real-build
-e2e jobs run in CI only; AI agents start from ``AGENTS.md``. Architecture and
-implementation details: :doc:`dev/architecture`.
+- Full command reference: :doc:`user/cli`
+- Configuration: :doc:`user/configuration`
+- Cross-platform output and signing: :doc:`user/distribution`
+- Offline / air-gapped builds: :doc:`user/offline`
+- Development and architecture: :doc:`dev/architecture`; AI agents start from ``AGENTS.md``

@@ -33,7 +33,7 @@ def _help_snapshot_usable() -> bool:
     三个条件缺一不可：
 
     - 解释器次版本与快照生成版本一致（argparse 的 section 标题/换行随版本变化）
-    - 未设置 ``COLUMNS``（argparse 会按该值换行，快照固定 80 列）
+    - 未设置 ``COLUMNS`` （argparse 会按该值换行，快照固定 80 列）
     - stdout 非 TTY（交互式终端按实际宽度换行，交给 argparse 保证观感）
     """
     from fspack.cli.help import HELP_SNAPSHOT_PY
@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> None:
     """主入口，解析参数并分发到子命令.
 
     单项目命令（build/package/run/clean/init/doctor/...）执行期抛出的
-    :class:`fspack.core.exceptions.FspackError`（项目解析/入口识别/依赖/编译等领域
+    :class:`fspack.core.exceptions.FspackError` （项目解析/入口识别/依赖/编译等领域
     错误）在此统一捕获：打印简洁中文错误并以退出码 2 退出，而非向用户抛出原始
     Python traceback。递归路径（``fsp b -r``）在
     :func:`fspack.cli.recursive._run_recursive` 内逐项目捕获后继续，不会传播到

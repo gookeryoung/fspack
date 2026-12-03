@@ -7,7 +7,7 @@ tar.gz 打包、.deb 构造（DEBIAN/control + /usr/lib + /usr/bin wrapper）、
 依赖 :mod:`fspack.packaging.installer.base` 提供 ``Installer`` 基类与
 ``_run_stage``/``_run_tool``；:mod:`fspack.packaging.installer.dist_prep` 提供
 ``_prepare_dist``/``_check_exe``/``_py_tag``/``_release_base``、
-``_make_staged_archive``（tar.gz 打包）、``_DIST_IGNORE``（打包排除模式）。
+``_make_staged_archive`` （tar.gz 打包）、``_DIST_IGNORE`` （打包排除模式）。
 """
 
 from __future__ import annotations
@@ -72,7 +72,7 @@ class LinuxInstaller(Installer):
     @classmethod
     @override
     def exe_filename(cls, info: ProjectInfo) -> str:
-        """返回 ``<entry>``（无后缀，多入口项目取默认入口名）。"""
+        """返回 ``<entry>`` （无后缀，多入口项目取默认入口名）。"""
         return info.default_entry.name
 
     @classmethod
@@ -122,7 +122,7 @@ def build_tarball(dist_dir: Path, info: ProjectInfo, release_dir: Path, *, keep_
 def build_deb(dist_dir: Path, info: ProjectInfo, release_dir: Path) -> Path:
     """构造 .deb 安装包，返回 .deb 路径。
 
-    数据布局：``/usr/lib/<name>/``（dist 内容）+ ``/usr/bin/<name>``（wrapper 调用可执行文件）。
+    数据布局：``/usr/lib/<name>/`` （dist 内容）+ ``/usr/bin/<name>`` （wrapper 调用可执行文件）。
     排除 dist/release/ 避免安装包递归打包自身。
     """
     release_dir.mkdir(parents=True, exist_ok=True)
@@ -171,7 +171,7 @@ def build_deb(dist_dir: Path, info: ProjectInfo, release_dir: Path) -> Path:
 def build_tarball_release(req: ReleaseRequest, *, keep_staging: bool = False) -> Path:
     """编排：可选 build → 校验可执行文件 → 生成 tar.gz 便携包，返回包路径。
 
-    ``keep_staging`` 透传 :func:`build_tarball`（多格式共享 staging 场景）。
+    ``keep_staging`` 透传 :func:`build_tarball` （多格式共享 staging 场景）。
     """
     own_tracker = req.tracker is None
     tk = req.tracker or BuildTracker(title="打包阶段汇总")

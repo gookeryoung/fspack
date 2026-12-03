@@ -2,7 +2,7 @@
 
 本模块为 facade，从子模块 re-export 全部公开 API：
 
-- :mod:`fspack.packaging.loader.source`：C 源码资源读取（assets/loader/*.c）与
+- :mod:`fspack.packaging.loader.source`：C 源码资源读取（``assets/loader/*.c``）与
   splash 注入
 - :mod:`fspack.packaging.loader.compile`：编译器基类、平台子类、编译流程、
   icon 资源处理
@@ -24,7 +24,7 @@ dist/runtime/python/lib/libpython3.X.dylib，setenv PYTHONHOME 指向 runtime/py
 （macOS 无 ``/proc/self/exe``）。
 
 入口脚本路径在运行时从 ``<exe_dir>/<exe_basename>.entry`` 文件读取（多入口模式），
-回退到 ``<exe_dir>/.entry``（单入口模式，向后兼容）。构建时为每个入口写对应
+回退到 ``<exe_dir>/.entry`` （单入口模式，向后兼容）。构建时为每个入口写对应
 ``<name>.entry`` 文件，使 loader 源码仅依赖 ``py_xy`` 与平台，可按
 ``(py_xy, app_type, platform)`` 缓存跨项目复用。
 """

@@ -218,9 +218,9 @@ def _trim_stdlib(
 ) -> None:
     """剥离标准库中运行时无用的模块（三平台分支，幂等）.
 
-    - **Windows 标准版**（embed zip）：标准库在 ``python3XX.zip`` 内，走
+    - **Windows 标准版** （embed zip）：标准库在 ``python3XX.zip`` 内，走
       :func:`_rewrite_embed_stdlib_zip` 重写剥离（保守/激进两档）
-    - **Windows 自由线程版**（``t`` 后缀）：standalone 路径，扁平化后标准库
+    - **Windows 自由线程版** （``t`` 后缀）：standalone 路径，扁平化后标准库
       位于 ``runtime/Lib/``，按目录剥离
     - **Linux/macOS**：python-build-standalone，标准库在
       ``runtime/python/lib/pythonX.Y[t]/`` 下，按目录剥离 test/ensurepip 等
@@ -275,7 +275,7 @@ def _embed_entry_blacklisted(name: str, blacklist: frozenset[str]) -> bool:
 
 
 def _slim_cache_dir(runtime_dir: Path) -> Path:
-    """精简标记目录：``<dist>/build``（与 runtime 同级，不进入安装包）.
+    """精简标记目录：``<dist>/build`` （与 runtime 同级，不进入安装包）.
 
     早期实现把标记写在 zip 旁边（``runtime/python3XX.zip.slim.json``），
     会混进产物并出现在 manifest/SBOM/安装包里；``build`` 目录天然随 dist
@@ -329,7 +329,7 @@ def _rewrite_embed_stdlib_zip(
 
     embed zip 内标准库并非只读——读旧 zip → 过滤黑名单条目 → 写临时 zip →
     同目录 ``replace`` 原子替换。官方 embed 仅剥离 test/ensurepip/idlelib，
-    ``pydoc_data``（~172KB）等文档数据与大块可选模块仍留在 zip 内。
+    ``pydoc_data`` （~172KB）等文档数据与大块可选模块仍留在 zip 内。
 
     档位（:data:`_EMBED_TRIM_CONSERVATIVE` / :data:`_EMBED_TRIM_AGGRESSIVE`）：
 
@@ -416,7 +416,7 @@ def _trim_standalone_runtime(  # noqa: PLR0912, PLR0913
       运行时不用（~9MB）
     - **D. 按 ``has_tkinter`` 剥离 Tcl/Tk**：非 tkinter 项目剥离
       ``lib/libtcl9*.so``/``lib/libtk9*.so``/``lib/tcl9*``/``lib/tk9*``/``lib/itcl*``/
-      ``lib/thread*``（~9MB）；tkinter 项目保留（``_tkinter.pyd`` 运行时需要 Tcl/Tk）
+      ``lib/thread*`` （~9MB）；tkinter 项目保留（``_tkinter.pyd`` 运行时需要 Tcl/Tk）
 
     同时删除 ``python/bin/`` 下开发工具脚本（2to3/idle3/pip3/pydoc3 与 ``*-config``
     脚本，运行时不用；``pip`` 已在 ``site-packages`` 中可用）。
@@ -603,8 +603,8 @@ def _trim_windows_standalone_runtime(
 def _strip_elf_symbols(lib_path: Path, platform: str) -> tuple[int, int]:
     """调 ``strip`` 剥离 ELF/Mach-O 调试符号，返回 (成功标志, 节省字节数).
 
-    Linux: ``strip --strip-all``（剥符号表+调试符号+非必要字符串）
-    macOS: ``strip -x``（剥局部符号；macOS strip 不支持 --strip-all）
+    Linux: ``strip --strip-all`` （剥符号表+调试符号+非必要字符串）
+    macOS: ``strip -x`` （剥局部符号；macOS strip 不支持 --strip-all）
 
     ``subprocess`` 通过 pyc facade dispatch 获取，确保
     ``monkeypatch.setattr("pyc.subprocess.run", ...)`` 生效。

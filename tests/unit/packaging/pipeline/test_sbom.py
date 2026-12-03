@@ -18,7 +18,6 @@ from pathlib import Path
 
 import pytest
 
-from fspack.config import AppType, ProjectInfo
 from fspack.core.platform import Platform
 from fspack.packaging.sbom import (
     SbomPackage,
@@ -28,20 +27,7 @@ from fspack.packaging.sbom import (
     collect_sbom,
     generate_sbom,
 )
-
-
-def _make_info(tmp_path: Path, name: str = "app", version: str = "1.0") -> ProjectInfo:
-    """构造最小 ProjectInfo 用于 SBOM 测试（参考 test_linux_installer.py 模式）."""
-    return ProjectInfo(
-        name=name,
-        version=version,
-        src_dir=tmp_path,
-        entry_module=name,
-        entry_file=tmp_path / f"{name}.py",
-        app_type=AppType.CLI,
-        dependencies=(),
-        py_version="3.11.9",
-    )
+from tests._projects import make_info
 
 
 def _make_dist_info(
@@ -109,7 +95,7 @@ def test_collect_sbom_returns_spdx_23_structure(tmp_path: Path) -> None:
         metadata="License-Expression: Apache-2.0\n",
         record_entries=[("requests/__init__.py", b"import os\n")],
     )
-    info = _make_info(tmp_path, name="myapp", version="2.0")
+    info = make_info(tmp_path, name="myapp", version="2.0")
 
     sbom = collect_sbom(dist, info)
 
@@ -147,7 +133,7 @@ def test_collect_sbom_namespace_unique_per_call(tmp_path: Path) -> None:
     """documentNamespace 含 UUID，多次调用产生不同命名空间."""
     dist, site_packages = _make_dist_with_site_packages(tmp_path)
     _make_dist_info(site_packages, "pkg", "1.0", metadata="License: MIT\n")
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
 
     ns1 = collect_sbom(dist, info)["documentNamespace"]
     ns2 = collect_sbom(dist, info)["documentNamespace"]
@@ -159,7 +145,7 @@ def test_collect_sbom_no_site_packages_returns_empty_packages(tmp_path: Path) ->
     dist = tmp_path / "dist"
     dist.mkdir()
     # 不创建 site-packages
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
 
     sbom = collect_sbom(dist, info)
 
@@ -172,7 +158,7 @@ def test_collect_sbom_no_site_packages_returns_empty_packages(tmp_path: Path) ->
 def test_collect_sbom_empty_site_packages_returns_empty_packages(tmp_path: Path) -> None:
     """site-packages 目录存在但无 dist-info 时 packages 为空列表."""
     dist, _site_packages = _make_dist_with_site_packages(tmp_path)
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
 
     sbom = collect_sbom(dist, info)
 
@@ -187,7 +173,7 @@ def test_collect_sbom_skips_non_dist_info_dirs(tmp_path: Path) -> None:
     (site_packages / "requests" / "__init__.py").write_text("")
     # 正常 dist-info
     _make_dist_info(site_packages, "rich", "13.0.0", metadata="License: MIT\n")
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
 
     sbom = collect_sbom(dist, info)
 
@@ -209,7 +195,7 @@ def test_generate_sbom_creates_json_file(tmp_path: Path) -> None:
         metadata="License-Expression: Apache-2.0\n",
         record_entries=[("requests/__init__.py", b"v1\n")],
     )
-    info = _make_info(tmp_path, name="myapp", version="3.5")
+    info = make_info(tmp_path, name="myapp", version="3.5")
 
     sbom_path = generate_sbom(dist, info, Platform.WINDOWS)
 
@@ -228,7 +214,7 @@ def test_generate_sbom_creates_release_dir_if_missing(tmp_path: Path) -> None:
     """generate_sbom 自动创建 release 目录."""
     dist, site_packages = _make_dist_with_site_packages(tmp_path)
     _make_dist_info(site_packages, "pkg", "1.0", metadata="License: MIT\n")
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
 
     sbom_path = generate_sbom(dist, info, Platform.WINDOWS)
 
@@ -240,7 +226,7 @@ def test_generate_sbom_overwrites_existing(tmp_path: Path) -> None:
     """重复调用 generate_sbom 覆盖已有文件."""
     dist, site_packages = _make_dist_with_site_packages(tmp_path)
     _make_dist_info(site_packages, "pkg", "1.0", metadata="License: MIT\n")
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
 
     first = generate_sbom(dist, info, Platform.WINDOWS)
     first.write_text("stale", encoding="utf-8")
@@ -466,7 +452,7 @@ def test_collect_sbom_multiple_packages_sorted(tmp_path: Path) -> None:
         metadata="License-Expression: Apache-2.0\n",
         record_entries=[("aaa/__init__.py", b"a\n")],
     )
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
 
     sbom = collect_sbom(dist, info)
 
@@ -486,7 +472,7 @@ def test_collect_sbom_package_without_metadata_skipped(tmp_path: Path) -> None:
     (bad / "RECORD").write_text("RECORD,,", encoding="utf-8")
     # 正常包
     _make_dist_info(site_packages, "good", "1.0", metadata="License: MIT\n")
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
 
     sbom = collect_sbom(dist, info)
 
@@ -504,7 +490,7 @@ def test_collect_sbom_no_checksum_when_no_record(tmp_path: Path) -> None:
         "Metadata-Version: 2.1\nName: norecord\nVersion: 1.0\nLicense: MIT\n",
         encoding="utf-8",
     )
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
 
     sbom = collect_sbom(dist, info)
 

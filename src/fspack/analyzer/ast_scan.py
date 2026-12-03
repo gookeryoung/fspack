@@ -35,13 +35,13 @@ _QT_PYTHON_PACKAGES: frozenset[str] = frozenset({"PySide2", "PySide6", "PyQt5", 
 
 # QML 模块名 → Qt 子模块名（归一化名）显式映射表。
 # 处理 QML 模块名与 DLL 子模块名不一致的情况：
-# - ``QtQuick.Controls`` → ``QuickControls2``（Qt5/6 均为 Controls 2，DLL 名带 2 后缀）
-# - ``QtQuick.Templates`` → ``QuickTemplates2``（同上）
-# - ``QtQuick.Layouts`` → ``QuickLayouts``（去点号）
-# - ``QtQuick.Shapes`` → ``QuickShapes``（去点号）
+# - ``QtQuick.Controls`` → ``QuickControls2`` （Qt5/6 均为 Controls 2，DLL 名带 2 后缀）
+# - ``QtQuick.Templates`` → ``QuickTemplates2`` （同上）
+# - ``QtQuick.Layouts`` → ``QuickLayouts`` （去点号）
+# - ``QtQuick.Shapes`` → ``QuickShapes`` （去点号）
 # - ``QtQuick.Window``/``QtQuick.Particles``/``QtQuick.LocalStorage`` 等 → ``Quick``
 #   （这些是 QtQuick 的子模块，对应同一 ``Qt5Quick.dll``）
-# - ``QtWebEngine`` → ``WebEngineCore``（QML 模块对应 WebEngineCore DLL）
+# - ``QtWebEngine`` → ``WebEngineCore`` （QML 模块对应 WebEngineCore DLL）
 _QML_MODULE_TO_QT_SUB: dict[str, str] = {
     "QtQuick.Controls": "QuickControls2",
     "QtQuick.Templates": "QuickTemplates2",
@@ -65,7 +65,7 @@ _QML_MODULE_TO_QT_SUB: dict[str, str] = {
 
 # QML import 语句正则：``import QtXxx[.Yyy] [version]``
 # 匹配 ``import QtQuick 2.15``/``import QtQuick.Controls 2.15``/``import QtQuick3D 2.15``
-# 不匹配 ``import "."``/``import "scripts.js" as Scripts``（相对/JS 导入）
+# 不匹配 ``import "."``/``import "scripts.js" as Scripts`` （相对/JS 导入）
 _QML_IMPORT_RE = re.compile(r"^\s*import\s+(Qt[\w.]+)(?:\s+\d+(?:\.\d+)*)?\s*$")
 
 
@@ -168,7 +168,7 @@ def collect_imports_and_submodules(tree: ast.AST) -> tuple[list[str], dict[str, 
 def collect_imports(tree: ast.AST) -> list[str]:
     """收集 AST 中所有 import 的顶层模块名，去重保序.
 
-    实现在叶子模块 :func:`fspack.core.astutil.collect_imports`（供 ``config``
+    实现在叶子模块 :func:`fspack.core.astutil.collect_imports` （供 ``config``
     app_type 推断共用，避免 config ↔ analyzer 跨层依赖）；此处保留同名引用
     以维持 ``fspack.analyzer.collect_imports`` 的公开 API。
     """
@@ -179,9 +179,10 @@ def collect_submodule_imports(tree: ast.AST) -> dict[str, frozenset[str]]:
     """收集 AST 中子模块级 import，返回 {顶层包: frozenset[子模块名]}。
 
     处理三种形式：
+
     - ``import X.Y`` → ``{X: {Y}}``
     - ``from X.Y import Z`` → ``{X: {Y}}``
-    - ``from X import Y`` → ``{X: {Y}}``（Y 可能是类/函数名，保留在集合中无害——
+    - ``from X import Y`` → ``{X: {Y}}`` （Y 可能是类/函数名，保留在集合中无害——
       不匹配任何 wheel 文件时自然忽略）
 
     相对导入（``level > 0``）与星号导入（``*``）跳过。

@@ -379,7 +379,7 @@ def _installed_fingerprint(site_packages: Path) -> str | None:
     """site-packages 内容指纹（相对路径 + size + mtime_ns），含子目录.
 
     用 ``os.scandir`` 复用目录枚举缓存的 stat，避免逐文件独立系统调用。
-    含符号链接或枚举遇 ``OSError``（权限/并发删除）时返回 ``None``——
+    含符号链接或枚举遇 ``OSError`` （权限/并发删除）时返回 ``None``——
     调用方据此判定"无法验证"并重新解包，绝不在不确定时复用。
     """
     if not site_packages.is_dir():
@@ -411,7 +411,7 @@ def _save_installed_dependencies(ctx: BuildContext, site_packages: Path, report:
     都会合法改写/删除 wheel 解出的文件，因此必须在这些步骤完成之后采集指纹——
     记录的是"上次成功构建真正留下的产物"，而非解压瞬间的原始内容。
 
-    指纹为 ``None``（符号链接等）时照常写入：下次校验必然不匹配，退回重新解包。
+    指纹为 ``None`` （符号链接等）时照常写入：下次校验必然不匹配，退回重新解包。
     """
     cache = _dep_cache_path(ctx.cfg.dist_dir)
     try:
@@ -440,7 +440,7 @@ def _site_packages_has_deps(
     specifier 变化（``numpy>=1.0`` → ``numpy>=2.0``）与产物被下游步骤/人工删除
     均检测不到，会静默产出旧依赖。现改为双重校验——
 
-    1. ``build_key``（:func:`_dependency_build_key`）与上次成功构建一致，
+    1. ``build_key`` （:func:`_dependency_build_key`）与上次成功构建一致，
        且记录的包名列表与本次完全相同；
     2. site-packages 实际内容指纹与记录的指纹逐字节一致。
 

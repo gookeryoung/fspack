@@ -9,7 +9,7 @@
 1. 继承 ``SlimSpec``，实现 ``match``/``classify_entry``；
    ``normalize_submodule``/``expand_closure`` 用基类默认实现即可
 2. ``classify_entry`` 委托 :meth:`SlimSpec._default_classify`，传入库专属
-   剥离集合作为 ``extra_excludes``（二级目录）与 ``nested_excludes``
+   剥离集合作为 ``extra_excludes`` （二级目录）与 ``nested_excludes``
    （任意层级，含跨包）
 3. 在 ``slim/__init__.py`` 注册（在 ``DefaultSlimSpec`` 之前）
 """
@@ -79,7 +79,7 @@ class NumpySlimSpec(SlimSpec):
         ``numpy/testing/`` 是 ``numpy.testing`` 公共 API 模块（非测试代码），
         scipy 通过 ``from numpy import *`` 触发 ``numpy.__getattr__("testing")``
         导入，不能被 ``COMMON_EXCLUDE_SUBDIRS`` 的 ``"testing"`` 剥离。
-        ``numpy/tests/``（复数）是真正的测试代码，仍由通用规则剥离。
+        ``numpy/tests/`` （复数）是真正的测试代码，仍由通用规则剥离。
 
         ``numpy/_core/tests/`` 下的 ``_natype.py``/``_locales.py`` 是 numpy.testing
         运行时依赖（``numpy.testing._private.utils`` 执行
@@ -143,12 +143,12 @@ class LxmlSlimSpec(SlimSpec):
 class MatplotlibSlimSpec(SlimSpec):
     """matplotlib 精简规则：剥离 sphinxext 与跨包/嵌套 tests 目录。
 
-    matplotlib wheel 含跨包目录 ``mpl_toolkits/``（独立顶层包）与
-    ``matplotlib.libs/``（共享 DLL）。通用剥离（``matplotlib/tests``、
+    matplotlib wheel 含跨包目录 ``mpl_toolkits/`` （独立顶层包）与
+    ``matplotlib.libs/`` （共享 DLL）。通用剥离（``matplotlib/tests``、
     ``matplotlib/docs`` 等）由 :meth:`_default_classify` 处理，本规则扩展：
 
     - ``sphinxext``：matplotlib 二级目录，Sphinx 文档构建扩展（运行时不需要）
-    - ``tests``（嵌套）：由 :attr:`SlimSpec.NESTED_TEST_DIRS` 自动剥离
+    - ``tests`` （嵌套）：由 :attr:`SlimSpec.NESTED_TEST_DIRS` 自动剥离
       （``mpl_toolkits/<sub>/tests/``、``matplotlib/tests/`` 等）
     - 顶层 C 扩展始终保留：``ft2font.pyd`` 是 ``__init__._check_versions()``
       硬依赖（``from . import ft2font``），剥离即 ImportError。通过
@@ -156,8 +156,8 @@ class MatplotlibSlimSpec(SlimSpec):
       shared 始终保留，不做子模块选择性剥离（``.pyi`` 已由 :attr:`STRIP_EXTS`
       统一剥离，无需 spec 处理）。
 
-    运行时保留：``matplotlib/mpl-data/``（字体/样式）、``matplotlib/backends/``、
-    ``matplotlib.libs/``（共享 DLL）、``mpl_toolkits/``（非 tests 部分）、
+    运行时保留：``matplotlib/mpl-data/`` （字体/样式）、``matplotlib/backends/``、
+    ``matplotlib.libs/`` （共享 DLL）、``mpl_toolkits/`` （非 tests 部分）、
     ``pylab.py``、所有顶层 C 扩展（``ft2font``/``_image``/``_path`` 等）。
     """
 
@@ -197,8 +197,8 @@ class ScipySlimSpec(SlimSpec):
     :attr:`SlimSpec.NESTED_TEST_DIRS` 自动处理（基类 :meth:`_default_classify`
     合并到 ``nested_excludes``），本 spec 仅需匹配包名即可。
 
-    运行时保留：``scipy/_lib/``（内部库）、``scipy/<sub>/``（非 tests 部分）、
-    ``scipy.libs/``（共享 DLL）。
+    运行时保留：``scipy/_lib/`` （内部库）、``scipy/<sub>/`` （非 tests 部分）、
+    ``scipy.libs/`` （共享 DLL）。
     """
 
     @classmethod
@@ -215,7 +215,7 @@ class ScipySlimSpec(SlimSpec):
         top_pkg: str,
         keep_subs: set[str],
     ) -> tuple[str, str | None]:
-        """scipy 条目分类，委托 :meth:`_default_classify`（嵌套 tests 由基类自动剥离）."""
+        """scipy 条目分类，委托 :meth:`_default_classify` （嵌套 tests 由基类自动剥离）."""
         return cls._default_classify(entry, top_pkg, keep_subs)
 
 
@@ -245,7 +245,7 @@ class SklearnSlimSpec(SlimSpec):
         """匹配归一化包名 ``scikit-learn`` 与顶层目录名 ``sklearn``.
 
         scikit-learn wheel 文件名归一化为 ``scikit-learn``，但 wheel 内顶层
-        目录为 ``sklearn``（归一化仍为 ``sklearn``）。``_detect_top_pkg`` 用
+        目录为 ``sklearn`` （归一化仍为 ``sklearn``）。``_detect_top_pkg`` 用
         顶层目录名的归一化形式查找 spec，故需同时匹配两者，否则 sklearn
         wheel 会被当作无匹配 top_pkg 走全量解压。
         """
@@ -276,22 +276,22 @@ class SklearnSlimSpec(SlimSpec):
 class PyarrowSlimSpec(SlimSpec):
     """pyarrow 精简规则：剥离 C++ 头文件目录，顶层 C 扩展始终保留。
 
-     pyarrow 的 ``pyarrow/includes/`` 含 C++ 头文件（.h）与 Cython 定义文件
+    pyarrow 的 ``pyarrow/includes/`` 含 C++ 头文件（.h）与 Cython 定义文件
     （.pxd），仅供第三方 C++/Cython 扩展编译时 ``#include`` 使用，
-     ``import pyarrow`` 运行时不读取。
+    ``import pyarrow`` 运行时不读取。
 
-     - ``.h`` 文件已由 :attr:`SlimSpec.STRIP_EXTS` 剥离
-     - ``.pxd`` 文件不在 ``STRIP_EXTS`` 中，需通过本 spec 剥离整个 ``includes/``
+    - ``.h`` 文件已由 :attr:`SlimSpec.STRIP_EXTS` 剥离
+    - ``.pxd`` 文件不在 ``STRIP_EXTS`` 中，需通过本 spec 剥离整个 ``includes/``
        二级目录覆盖
 
-     顶层 C 扩展（``lib.pyd``/``_compute.pyd`` 等）是 ``pyarrow.__init__`` 硬依赖
+    顶层 C 扩展（``lib.pyd``/``_compute.pyd`` 等）是 ``pyarrow.__init__`` 硬依赖
     （``from pyarrow.lib import ...``），剥离即 ImportError。通过
     ``top_ext_always_shared=True`` 将顶层 ``.pyd``/``.so`` 归 shared
     始终保留，不做子模块选择性剥离（``.pyi`` 已由 :attr:`STRIP_EXTS`
     统一剥离，与 :class:`MatplotlibSlimSpec` 同模式）。
 
-     与 :class:`LxmlSlimSpec` 模式一致（lxml 剥离 ``includes/`` C 头文件目录）。
-     嵌套 ``tests/`` 由 :attr:`SlimSpec.NESTED_TEST_DIRS` 自动剥离。
+    与 :class:`LxmlSlimSpec` 模式一致（lxml 剥离 ``includes/`` C 头文件目录）。
+    嵌套 ``tests/`` 由 :attr:`SlimSpec.NESTED_TEST_DIRS` 自动剥离。
     """
 
     _EXTRA_EXCLUDES = frozenset(

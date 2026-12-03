@@ -8,10 +8,10 @@
 - ``build_release``：按 ``--format`` 调度生成一种或多种格式产物
 
 ``build_release`` 支持的格式：
-``auto``（平台默认）/``zip``（跨平台便携包）/``7z``（跨平台高压缩便携包，
-需系统 7-Zip）/``nsis``（Windows 安装包）/``tar.gz``（Linux 便携包）/
-``deb``（Linux 安装包）/``pkg``（macOS 安装包）/``dmg``（macOS 磁盘镜像）/
-``all``（平台全部）。
+``auto`` （平台默认）/``zip`` （跨平台便携包）/``7z`` （跨平台高压缩便携包，
+需系统 7-Zip）/``nsis`` （Windows 安装包）/``tar.gz`` （Linux 便携包）/
+``deb`` （Linux 安装包）/``pkg`` （macOS 安装包）/``dmg`` （macOS 磁盘镜像）/
+``all`` （平台全部）。
 """
 
 from __future__ import annotations
@@ -94,7 +94,7 @@ def build_release(
     消除中间的全量 copytree（如 Linux ``all`` 场景 tar.gz/zip/7z 仅首格式
     copytree 一次）。
 
-    所有格式共享同一 ``BuildTracker``（覆盖 ``req.tracker``），最终统一渲染
+    所有格式共享同一 ``BuildTracker`` （覆盖 ``req.tracker``），最终统一渲染
     「打包阶段汇总」表（与 ``build()`` 的「构建阶段汇总」对应）。单格式函数
     （``build_zip`` 等）单独调用时各自渲染汇总表。
 

@@ -16,12 +16,12 @@ mingw gcc 会被打印 "Non downloaded winlibs-gcc ... ignored" 后忽略），
 下载均支持两种格式——``.zip`` 走标准库 :mod:`zipfile` 解压，``.7z`` 调用
 系统 7-Zip（:func:`_find_7z`，复用
 :mod:`fspack.packaging.installer.sevenzip` 的探测逻辑）。下载时装有
-7-Zip 的机器优先取 ``.7z``（省一半流量），未装则回退 ``.zip``。
+7-Zip 的机器优先取 ``.7z`` （省一半流量），未装则回退 ``.zip``。
 
 另：Nuitka 4.1 起 py>=3.13 默认 fallback 到 zig 编译器，其编译的 .pyd 可能
 损坏（returncode==0 但运行时访问违例 0xC0000005）。fspack 在 Windows 上
-全版本强制 winlibs：需强制时编译命令追加 ``--mingw64``（实际选择 winlibs）
-与 ``--experimental=force-mingw64``（py>=3.13 解锁 ``--mingw64`` 的许可，
+全版本强制 winlibs：需强制时编译命令追加 ``--mingw64`` （实际选择 winlibs）
+与 ``--experimental=force-mingw64`` （py>=3.13 解锁 ``--mingw64`` 的许可，
 单独传不选择 mingw）（见 :mod:`fspack.packaging.nuitka.progress` 的
 ``_compile_files``）。
 
@@ -135,7 +135,7 @@ def msvc_available() -> bool:
 
     探测顺序：
 
-    1. ``vswhere.exe``（随 VS2017+ Installer 必装）：查最新含 C++ 工具集
+    1. ``vswhere.exe`` （随 VS2017+ Installer 必装）：查最新含 C++ 工具集
        （``Microsoft.VisualStudio.Component.VC.Tools.x86.x64``）的 VS 实例
     2. vswhere 不存在（无 VS2017+ 的机器）：fallback 查 ``cl.exe`` 在 PATH
        （罕见：仅开发者手动配置过 VS 环境时命中）
@@ -227,12 +227,12 @@ def needs_force_mingw64(target: Platform, py_version: str, compiler: str = "auto
     返回 ``True`` 时调用方（progress 的 ``_compile_files``）须传**两个** flag：
     ``--mingw64`` 实际选择 winlibs（scons ``tools=["mingw"]`` 并禁用 MSVC 工具，
     装了 VS 的机器也被顶掉）；``--experimental=force-mingw64`` 仅为 py>=3.13
-    解锁 ``--mingw64``（Nuitka 4.1.3 硬限制）。**单独传 experimental 不选择
+    解锁 ``--mingw64`` （Nuitka 4.1.3 硬限制）。**单独传 experimental 不选择
     mingw**——装了 MSVC 的机器 scons 默认 MSVC 优先，仍走 cl.exe。
 
     ``compiler`` 选择（``[tool.fspack] compiler`` / CLI ``--compiler``）：
 
-    - ``"auto"``（默认）：需要的条件（全部满足）——
+    - ``"auto"`` （默认）：需要的条件（全部满足）——
 
       * Windows 目标（Linux 用系统 gcc 无 zig 风险）
       * py>=3.13（Nuitka 4.1 起该版本段默认 fallback 到 zig，产物可能损坏；
@@ -314,7 +314,7 @@ class NuitkaWinlibs:
            适用）。``.zip`` 走标准库解压；``.7z`` 需系统 7-Zip（未装时
            在线回退下载 ``.zip``，离线 raise）。归档损坏时删除该归档
            回退下载，离线模式直接 raise
-        3. 离线模式 → raise :class:`NuitkaError`（与其他下载层 fail-fast 一致）
+        3. 离线模式 → raise :class:`NuitkaError` （与其他下载层 fail-fast 一致）
         4. 在线模式 → 下载 winlibs 归档解压（装有 7-Zip 优先 ``.7z``，
            体积约为 ``.zip`` 一半；解压后归档删除，Nuitka 按 gcc.exe
            存在判定命中）
@@ -447,7 +447,7 @@ class NuitkaWinlibs:
         """下载 winlibs 归档并解压到 ``gcc_dir``，验证 gcc.exe 就位.
 
         装有系统 7-Zip 时优先下载 ``.7z`` 变体（体积约为 ``.zip`` 一半，
-        同 release 两格式内容一致），否则回退 ``.zip``（标准库解压）。
+        同 release 两格式内容一致），否则回退 ``.zip`` （标准库解压）。
         下载的归档解压完成后删除（成功与失败路径均清理，避免半成品占
         ~200MB；Nuitka 按 gcc.exe 存在判定缓存命中，无需保留归档）。
 

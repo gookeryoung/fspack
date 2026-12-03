@@ -69,8 +69,8 @@ def _which(name: str) -> str | None:
 def _find_windres() -> str:
     """查找可用的 windres，优先交叉前缀，回退无前缀.
 
-    Windows mingw64 发行版通常命名 ``windres``（无前缀），Linux 交叉编译
-    环境命名 ``x86_64-w64-mingw32-windres``（带前缀）。两者都查找不到时
+    Windows mingw64 发行版通常命名 ``windres`` （无前缀），Linux 交叉编译
+    环境命名 ``x86_64-w64-mingw32-windres`` （带前缀）。两者都查找不到时
     返回默认名，让后续 subprocess 报 FileNotFoundError。
     """
     for name in (MINGW_WINDRES, "windres"):
@@ -83,10 +83,10 @@ def _find_mingw_gcc() -> str | None:
     """查找可用的 mingw gcc，优先交叉前缀.
 
     与 :func:`_find_windres` 类似但回退受限：Windows 原生 mingw64 发行版
-    （MSYS2、WinLibs、chocolatey mingw 包）通常命名 ``gcc``（无前缀），
+    （MSYS2、WinLibs、chocolatey mingw 包）通常命名 ``gcc`` （无前缀），
     仅在 ``sys.platform == "win32"`` 时回退 ``"gcc"``。Linux/macOS 的
     ``gcc`` 是 host 编译器（产出 ELF/Mach-O 而非 PE），交叉构建 Windows
-    exe 时不能回退，无 mingw 前缀编译器时返回 ``None``（调用方据此判
+    exe 时不能回退，无 mingw 前缀编译器时返回 ``None`` （调用方据此判
     ``available()`` 为 False）。
     """
     if _which(MINGW_GCC):
@@ -104,7 +104,7 @@ def _compile_resource_obj(
 ) -> Path | None:
     """用 windres 编译 Windows 资源（icon + 版本信息 + manifest）为 COFF ``.o``，返回路径.
 
-    生成 ``resource.rc``（icon 引用 + VS_VERSIONINFO + manifest 引用）与
+    生成 ``resource.rc`` （icon 引用 + VS_VERSIONINFO + manifest 引用）与
     ``app.manifest``，windres 编译为 ``resource.o`` 供 gcc 链接到 exe。
 
     - ``icon`` 非 None 且文件存在时复制到 work_dir 并在 rc 中引用；不存在则 warning

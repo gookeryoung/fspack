@@ -601,3 +601,10 @@ def test_resolve_icon_cli_non_ico_falls_back_when_no_pillow(tmp_path: Path, monk
     cli_png.write_bytes(b"fake png")
     result = _resolve_project_icon(cli_png, None, tmp_path, tmp_path / "work", Platform.WINDOWS)
     assert result == _DEFAULT_ICON
+
+
+def test_default_icon_path_matches_constant() -> None:
+    """default_icon_path 与 _DEFAULT_ICON 指向同一资源."""
+    from fspack.builder import default_icon_path
+
+    assert default_icon_path() == _DEFAULT_ICON

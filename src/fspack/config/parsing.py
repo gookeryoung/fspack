@@ -14,9 +14,9 @@
 依赖 :mod:`fspack.config.models` 提供 dataclass 与 :func:`_parse_string_list_cfg`，
 :mod:`fspack.config.versions` 提供默认 Python 版本。
 
-**入口来源与优先级**（识别细节见 :mod:`fspack.config.entries`）：
+**入口来源与优先级** （识别细节见 :mod:`fspack.config.entries`）：
 
-1. ``[project.scripts]``（PEP 621 标准入口点）
+1. ``[project.scripts]`` （PEP 621 标准入口点）
 2. ``detect_entry``：无任何入口声明时按文件名兜底扫描
 
 ``[tool.fspack.entries]`` 已移除支持：pyproject.toml 中声明该表会报错，
@@ -103,7 +103,7 @@ def parse_project(project_dir: Path, py_version: str | None = None) -> ProjectIn
 
     入口来源与优先级（详见模块 docstring）：
 
-    1. ``[project.scripts]``（PEP 621）：``name = "module:function"``，
+    1. ``[project.scripts]`` （PEP 621）：``name = "module:function"``，
        自动识别 flat/src layout 解析 dotted module 为脚本路径。
     2. ``detect_entry``：无任何入口声明时按文件名兜底扫描。
 
@@ -360,13 +360,13 @@ def _parse_entry_app_types(value: object, entry_names: tuple[str, ...]) -> dict[
     """解析 ``[tool.fspack] entry-app-types``：入口名 → 应用类型显式覆盖.
 
     配置形如 ``entry-app-types = { app = "gui" }``，键须为 ``[project.scripts]``
-    已声明的入口名，值须为 ``cli``/``gui``/``web``（大小写不敏感）。用于
+    已声明的入口名，值须为 ``cli``/``gui``/``web`` （大小写不敏感）。用于
     ``infer_app_type`` 按入口脚本自身 import 推断失效的场景：GUI 框架在
     ``main()`` 内惰性导入（CLI 分发器入口）或入口全为相对导入时，静态扫描
     判为 CLI，导致 loader 用 console 子系统（GUI 应用带控制台窗口）。
 
     返回 ``{入口名: AppType}``；未配置（``None``）返回空字典（推断结果不覆盖）。
-    键未声明或值非法时抛 :class:`ProjectError`（显式报错优于静默失效）。
+    键未声明或值非法时抛 :class:`ProjectError` （显式报错优于静默失效）。
     """
     if value is None:
         return {}
@@ -677,7 +677,7 @@ def _resolve_icon(project_dir: Path, icon_rel: object, *, field: str = "[tool.fs
     """解析 icon 配置为绝对路径。
 
     ``icon_rel`` 为相对项目目录的路径字符串（POSIX 或原生均可）。为空时返回
-    ``None``（由 builder 回退到默认 icon）。路径不存在时报错，避免构建时
+    ``None`` （由 builder 回退到默认 icon）。路径不存在时报错，避免构建时
     才发现 windres 找不到文件。
 
     ``field`` 仅用于错误信息定位（如 ``[tool.fspack.shortcuts.<入口名>] icon``）。

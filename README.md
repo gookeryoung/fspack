@@ -184,34 +184,17 @@ Full configuration reference: [Configuration Guide](docs/user/configuration.md).
 | Linux | x86_64 | python-build-standalone | 3.10–3.14 | `.deb` + `.tar.gz` |
 | macOS | x86_64 / arm64 | python-build-standalone | 3.10–3.14 | `.pkg` + `.dmg` |
 
-Version ranges are limited by upstream runtime assets: python-build-standalone no
-longer publishes 3.8/3.9, so those versions are Windows-only. Free-threaded builds
-(3.13t/3.14t) are available on all three platforms via standalone tarballs.
-
-One invocation produces one target: platform comes from `--target`, architecture
-from the build machine (macOS picks x86_64 or arm64 automatically; Windows/Linux
-are x86_64 only), and Python version from `--py-version`. There is no `--arch` flag
-yet, and every run writes to the same `dist/` directory.
-
-**Build & CI status**: Windows and Linux are built on native runners in the
-release workflow. macOS packaging runs in two native cells (`e2e-macos` job):
-arm64 on `macos-latest` and x86_64 on `macos-15-intel`.
-
-**Windows target**: Cross-compile from any build machine (Linux/macOS with mingw-w64 →
-`fsp b --target windows`). macOS/Linux targets require same-platform build machines
-(cross-machine requests will fail explicitly; `--dry-run` preview works from anywhere).
-
-**Win7 SP1 support**: fspack automatically injects API shim DLLs or replaces with
-Win7-recompiled `python3XX.dll`, and outputs a full compatibility scan report.
-Supports Python 3.9–3.14. See [Distribution Guide](docs/user/distribution.md).
+One invocation produces one target and writes to `dist/`; platform comes from
+`--target`, architecture from the build machine, Python version from
+`--py-version`. Version floors follow upstream runtime assets (3.8/3.9 are
+Windows-only). Details, cross-build rules and Win7 support:
+[Distribution Guide](docs/user/distribution.md).
 
 ## 🔧 CI/CD Integration
 
-fspack itself packages and publishes to GitHub Release with platform-native
-runners when a `v*.*.*` tag is pushed (see
-[release.yml](.github/workflows/release.yml)). For your own projects, follow
-that workflow to set up packaging verification and release pipelines — full
-guide: [CI/CD Integration](docs/dev/integration.md).
+fspack publishes itself with platform-native runners on `v*.*.*` tags. For your
+own projects, full packaging-verification guide:
+[CI/CD Integration](docs/dev/integration.md).
 
 ## 📂 Output Layout
 

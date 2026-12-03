@@ -39,8 +39,8 @@ def _validate_tar_member(member: tarfile.TarInfo) -> None:
     ``data`` filter 行为一致）。python-build-standalone 官方 tarball 含两类
     合法相对链接：
 
-    1. ``python/bin/2to3 -> python3.11``（同目录别名，不含 ``..``）；
-    2. ``python/share/terminfo/1/1178 -> ../a/adm1178``（ncurses terminfo 数据库
+    1. ``python/bin/2to3 -> python3.11`` （同目录别名，不含 ``..``）；
+    2. ``python/share/terminfo/1/1178 -> ../a/adm1178`` （ncurses terminfo 数据库
        按字母分目录组织，跨目录别名通过 ``..`` 指向父目录的兄弟子目录，
        解析后为 ``python/share/terminfo/a/adm1178`` 仍在 tarball 根内）。
 
@@ -117,10 +117,10 @@ def extract_tar_safe(
 ) -> None:
     """tar 安全解压：先逐条目预检，再 extractall（3.12+ 传 filter="data"）.
 
-    预检（:func:`_validate_tar_member`）在**所有** Python 版本执行，不能只在
+    预检（:func:`_validate_tar_member`）在所有 Python 版本执行，不能只在
     低版本预检而 3.12+ 依赖 PEP 706 ``data`` filter：Python 3.13 实测 data
     filter 会把绝对路径（``/etc/passwd``）与 Windows 盘符路径（``C:evil.txt``）
-    **静默规范化**为相对路径解压而非拒绝（安全缺口），且其异常统一为
+    静默规范化为相对路径解压而非拒绝（安全缺口），且其异常统一为
     TarError 子类无区分度（被本函数转为笼统「损坏」消息）。预检保证恶意
     条目按类别拒绝并给出具体 EmbedError 消息；3.12+ extractall 仍传
     ``filter="data"`` 作双重防护（预检通过后 data filter 不会再拒绝任何条目，
@@ -129,9 +129,9 @@ def extract_tar_safe(
     TarError / OSError / EOFError 或预检失败（EmbedError）时删除归档避免缓存污染。
 
     ``EOFError`` / ``zlib.error`` 单独列出：截断或损坏的 tar.gz 在
-    ``getmembers``/``extractall`` 读 gzip 流时抛 ``EOFError``（"Compressed file
+    ``getmembers``/``extractall`` 读 gzip 流时抛 ``EOFError`` （"Compressed file
     ended before the end-of-stream marker was reached"，3.9+ 典型）或
-    ``zlib.error``（"Error -3 while decompressing data" 等，3.8 及 CRC 损坏典型），
+    ``zlib.error`` （"Error -3 while decompressing data" 等，3.8 及 CRC 损坏典型），
     两者均非 ``TarError`` 亦非 ``OSError``，漏捕会让损坏归档留在缓存且以原始
     traceback 崩溃 CLI（下载中断产生半成品文件的典型症状）。
 

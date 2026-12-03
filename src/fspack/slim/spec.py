@@ -161,7 +161,7 @@ class SlimSpec(abc.ABC):
     # ``pkg/sub/tests/`` 这类三级嵌套。本属性用于 :meth:`_default_classify`
     # 自动合并到 ``nested_excludes``，让所有走兜底的库（pandas/scikit-learn 等）
     # 无需专门 spec 即可剥离嵌套 tests。
-    # 仅含 ``tests``（复数）——``testing``（单数）在 numpy 等库是公共 API，不能嵌套剥离。
+    # 仅含 ``tests`` （复数）——``testing`` （单数）在 numpy 等库是公共 API，不能嵌套剥离。
     NESTED_TEST_DIRS: frozenset[str] = frozenset({"tests"})
 
     # dist-info 中显式剥离的文件名（运行时无用途，仅安装工具/构建工具用）
@@ -202,7 +202,7 @@ class SlimSpec(abc.ABC):
     def normalize_submodule(cls, sub: str) -> str:
         """归一化子模块名（如 Qt 库统一 ``QtCore``/``Qt5Core`` → ``Core``）。
 
-        无归一化需求的库原样返回 ``sub``（默认实现）。Qt 库等需要归一化的
+        无归一化需求的库原样返回 ``sub`` （默认实现）。Qt 库等需要归一化的
         子类覆盖此方法。
         """
         return sub
@@ -360,8 +360,8 @@ class SlimSpec(abc.ABC):
             if filename.startswith("__init__.") or filename.startswith("_"):
                 return ("shared", None)
             suffix = Path(filename).suffix.lower()
-            # C 扩展文件名格式为 ``<module>.<abi-tag>.pyd``（如 ``etree.cp312-win_amd64.pyd``），
-            # ``Path.stem`` 只去最后一个后缀得到 ``etree.cp312-win_amd64``（含 ABI 标签），
+            # C 扩展文件名格式为 ``<module>.<abi-tag>.pyd`` （如 ``etree.cp312-win_amd64.pyd``），
+            # ``Path.stem`` 只去最后一个后缀得到 ``etree.cp312-win_amd64`` （含 ABI 标签），
             # 与 AST 收集的子模块名 ``etree`` 不匹配，导致 .pyd 被误判为未保留而剥离。
             # 用 ``split(".")[0]`` 取首个 ``.`` 之前的部分作为模块名。
             stem = filename.split(".")[0]
@@ -396,7 +396,7 @@ def get_spec(whl_pkg: str) -> type[SlimSpec]:
     """按归一化包名匹配返回对应的精简规则类。
 
     遍历注册表，首个 :meth:`SlimSpec.match` 命中的 spec 类返回。无匹配时
-    返回最后注册的 ``DefaultSlimSpec``（兜底）。
+    返回最后注册的 ``DefaultSlimSpec`` （兜底）。
     """
     for spec in _SPECS:
         if spec.match(whl_pkg):

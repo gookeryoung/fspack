@@ -1,7 +1,7 @@
 """依赖锁文件（``requirements.lock``）生成与校验.
 
 ``fspack --lock`` 在构建成功后把本次实际下载的 wheel 写成
-``name==version --hash=sha256:<hex>``（每个 wheel 一行，按名称排序），
+``name==version --hash=sha256:<hex>`` （每个 wheel 一行，按名称排序），
 输出到项目根目录。同一输入（py 版本/平台/依赖声明/索引）跨日构建结果一致，
 便于提交到仓库供 CI 复用。
 
@@ -88,7 +88,7 @@ def write_requirements_lock(
     """
     grouped: dict[str, list[str]] = {}
     # 延迟导入：fspack.slim 会加载进度/控制台模块，锁文件在 CLI 快速路径上只需
-    # 名称与版本解析，避免拖慢 ``import fspack.builder``（见 test_cli 的惰性导入断言）
+    # 名称与版本解析，避免拖慢 ``import fspack.builder`` （见 test_cli 的惰性导入断言）
     from fspack.slim.spec import WheelInfo
 
     for wheel in sorted(wheels, key=lambda p: p.name):

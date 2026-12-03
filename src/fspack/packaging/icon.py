@@ -24,6 +24,7 @@ import os
 from pathlib import Path
 
 from fspack.core import logutil
+from fspack.core.devdirs import DEV_DIRS
 from fspack.packaging import action_cache
 
 __all__ = ["SUPPORTED_IMAGE_EXTS", "ensure_ico", "find_favicon"]
@@ -49,30 +50,8 @@ SUPPORTED_IMAGE_EXTS: frozenset[str] = frozenset(_FAVICON_EXTS)
 # 转换参数——尺寸档位/PNG 编码——变化时提升该模块版本号使旧缓存失效）
 _ICON_CACHE_NAME = "icon"
 
-# favicon 搜索时排除的目录名（避免扫描构建产物/虚拟环境/IDE 配置等）
-_FAVICON_SKIP_DIRS: frozenset[str] = frozenset(
-    {
-        "dist",
-        "build",
-        ".venv",
-        "venv",
-        "env",
-        "__pycache__",
-        ".git",
-        ".idea",
-        ".vscode",
-        "node_modules",
-        ".fspack",
-        "htmlcov",
-        ".pytest_cache",
-        ".ruff_cache",
-        ".pyrefly_cache",
-        ".mypy_cache",
-        ".uv-cache",
-        ".tox",
-        ".trae",
-    }
-)
+# favicon 搜索时额外跳过 IDE 目录与常见虚拟环境名
+_FAVICON_SKIP_DIRS: frozenset[str] = DEV_DIRS | frozenset({"venv", "env", ".idea", ".vscode"})
 
 
 def find_favicon(project_dir: Path) -> Path | None:
@@ -83,7 +62,7 @@ def find_favicon(project_dir: Path) -> Path | None:
     1. **浅层目录优先**：``os.walk`` 自顶向下遍历，项目根目录的 favicon 优先于
        子目录（用户通常将主 favicon 放在浅层位置）
     2. **同目录内按扩展名优先级**：``.ico`` > ``.png`` > ``.bmp`` > ``.jpg`` >
-       ``.jpeg`` > ``.gif`` > ``.webp``（避免不必要的图片转换）
+       ``.jpeg`` > ``.gif`` > ``.webp`` （避免不必要的图片转换）
     3. **跳过排除目录**：不进入 :data:`_FAVICON_SKIP_DIRS` 中的目录子树
        （dist/build/.venv/.tox 等构建产物与缓存）
 
@@ -167,7 +146,7 @@ def _convert_image_to_ico(src: Path, dst: Path) -> bool:
     透明通道保留策略：
 
     - ``RGBA`` 模式原样保留 8-bit alpha（含半透明像素）
-    - ``P`` 模式带 ``transparency``（GIF / PNG-8 单透明索引）：``convert("RGBA")``
+    - ``P`` 模式带 ``transparency`` （GIF / PNG-8 单透明索引）：``convert("RGBA")``
       将透明索引像素置为 ``alpha=0``，其余置为 ``alpha=255``
     - ``P`` 模式带 ``trns`` chunk（PNG-8 多 alpha 值）：Pillow 自动展开为 RGBA
     - ``La`` / ``PA`` 等 L+alpha / 调色板+alpha 模式：``convert("RGBA")`` 保留 alpha

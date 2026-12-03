@@ -24,7 +24,7 @@ def _pyc_stamp_key(  # noqa: PLR0913
 ) -> str:
     """计算预编译 stamp 键：src 指纹 + site-packages 指纹 + strip_py + optimize + sp_optimize + entry_rels + py 版本.
 
-    ``copy_source`` 在预编译前已将 ``.py`` 同步到 ``dist/src``（``strip_py`` 模式下
+    ``copy_source`` 在预编译前已将 ``.py`` 同步到 ``dist/src`` （``strip_py`` 模式下
     也会重新复制），故 ``src_fp`` 始终反映完整源码状态，无需特殊处理 ``strip_py``
     的 ``.py`` 缺失场景。stamp 键在检查与写入时复用，避免重复计算指纹。
 

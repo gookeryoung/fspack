@@ -47,9 +47,9 @@ def _parse_project_scripts(
 
     dotted module 到文件路径的映射规则：
 
-    - 多段（``fspack.cli``）：``<pkg>/cli.py``（flat）或 ``src/<pkg>/cli.py``（src）。
+    - 多段（``fspack.cli``）：``<pkg>/cli.py`` （flat）或 ``src/<pkg>/cli.py`` （src）。
     - 单段（``fspack``）：``fspack.py`` 或 ``fspack/__main__.py``
-      （flat），``src/fspack.py`` 或 ``src/fspack/__main__.py``（src）。
+      （flat），``src/fspack.py`` 或 ``src/fspack/__main__.py`` （src）。
 
     键为入口名（须为非空字符串），值须为 ``"module:function"`` 格式字符串。
     缺少 ``:function`` 时视整段为 module（向后兼容纯模块名写法）。
@@ -88,9 +88,9 @@ def _resolve_module_script(project_dir: Path, module_dotted: str) -> Path | None
 
     所有候选路径都不存在时返回 ``None``，由调用方决定报错或回退。
 
-    单段 module 优先 ``a.py``（顶层脚本），再 ``a/__main__.py``（包入口），
-    与 :func:`detect_entry` 的优先级一致；多段 module 优先 ``a/b.py``（模块），
-    再 ``a/b/__init__.py``（包级入口，支持 ``pkg.mod:func`` 形式的 console script）。
+    单段 module 优先 ``a.py`` （顶层脚本），再 ``a/__main__.py`` （包入口），
+    与 :func:`detect_entry` 的优先级一致；多段 module 优先 ``a/b.py`` （模块），
+    再 ``a/b/__init__.py`` （包级入口，支持 ``pkg.mod:func`` 形式的 console script）。
     """
     parts = module_dotted.split(".")
     # 多段 → <...>/a/b.py 或 a/b/__init__.py；单段 → a.py 或 a/__main__.py

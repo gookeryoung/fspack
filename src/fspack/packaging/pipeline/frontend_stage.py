@@ -9,9 +9,9 @@
 识别规则（两条路径，命中任一）：
 
 1. **显式配置**：``[tool.fspack] web-static-dirs`` 各目录自下而上找最近的
-   ``package.json``（如 ``frontend/deploy`` → ``frontend``）。配置项应指向
+   ``package.json`` （如 ``frontend/deploy`` → ``frontend``）。配置项应指向
    构建产物目录；若误指含源码的前端根目录，目录恒非空等效于跳过（安全退化）。
-2. **结构自动识别**（未配置项目，如 webview_app）：剪枝遍历项目目录
+2. **结构自动识别** （未配置项目，如 webview_app）：剪枝遍历项目目录
    （深度 ≤ 4，排除 node_modules/dist/.venv 等）找含 ``build`` 脚本的
    ``package.json``，产物目录按约定取 ``deploy/`` 或 ``dist/``。
 
@@ -20,7 +20,7 @@
 （:func:`shutil.which` 解析，Windows 自动命中 ``.cmd``）；``node_modules``
 缺失时先 install 再 build。失败抛 :class:`fspack.core.exceptions.FspackError`。
 
-**公开导出**（由 ``pipeline.stages`` re-export）：
+**公开导出** （由 ``pipeline.stages`` re-export）：
 - :func:`_detect_frontends`：识别前端项目（纯检测，无副作用）
 - :func:`_build_frontend`：构建（产物就绪则跳过），返回阶段 detail 文案
 - :func:`_frontend_prune_map`：前端项目集转 copy_source 裁剪映射
@@ -173,7 +173,7 @@ def _is_wsl_windows_mount(exe: str) -> bool:
     """可执行文件是否位于 WSL 的 Windows 盘符挂载路径（``/mnt/<drive>/...``）.
 
     WSL 默认把 Windows PATH 追加进 Linux PATH，``shutil.which("pnpm")`` 会命中
-    ``/mnt/c/.../nodejs/pnpm``（Windows 发行版的 sh 包装脚本）。该脚本 ``exec node``
+    ``/mnt/c/.../nodejs/pnpm`` （Windows 发行版的 sh 包装脚本）。该脚本 ``exec node``
     依赖 Linux PATH 中的 node——而 Windows node 不在 Linux PATH（``node.exe`` 非
     ``node``），执行必然失败（``exec: node: not found``）。且 Windows 进程的 cwd
     无法落在 Linux 文件系统（/tmp 等），即使经 interop 跑起来也写不进产物目录，
@@ -205,7 +205,7 @@ def _run_cmd(exe: str, args: Sequence[str], cwd: Path) -> None:
     可达数分钟，静默捕获输出会被误认为卡死（与 Nuitka ``_stream_compile``
     同模式）。输出累积供失败诊断（上限 :data:`_FE_ACCUM_LIMIT`）。
 
-    超时防护：``_FE_CMD_TIMEOUT_SEC``（600s）后终止整棵进程树——Windows 上
+    超时防护：``_FE_CMD_TIMEOUT_SEC`` （600s）后终止整棵进程树——Windows 上
     ``pnpm.CMD`` 经 cmd 包装派生 node/vite 孙进程，仅 kill 直接子进程时
     孙进程持有管道写端，drain 线程等不到 EOF 会永久阻塞，须 ``taskkill /T``
     递归终止。

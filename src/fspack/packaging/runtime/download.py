@@ -3,8 +3,8 @@
 拆自 :mod:`fspack.packaging.runtime`。本模块：
 
 - 定义抽象基类 :class:`RuntimeDownloader`：封装 ``download → extract`` 流程共性
-- 定义两个具体子类：:class:`EmbedRuntime`（Windows embed）与
-  :class:`StandaloneRuntime`（Linux/macOS python-build-standalone）
+- 定义两个具体子类：:class:`EmbedRuntime` （Windows embed）与
+  :class:`StandaloneRuntime` （Linux/macOS python-build-standalone）
 - 提供函数式 API：``download_*`` / ``extract_*`` / ``ensure_*``
 
 ``ensure_embed`` / ``ensure_standalone`` 通过 :func:`_R` 延迟从 runtime facade
@@ -322,7 +322,7 @@ def ensure_embed(
 
     通过 :func:`_R` 延迟解析 ``download_embed`` / ``extract_embed``：测试 patch
     ``runtime.download_embed`` 时，此处会感知 patch 后的实现。解压抛
-    :class:`EmbedError`（zip 损坏，缓存文件已被 extract 侧删除）时重新下载
+    :class:`EmbedError` （zip 损坏，缓存文件已被 extract 侧删除）时重新下载
     一次自愈，两次失败才向上抛错。
     """
     dll_marker = EmbedRuntime.marker_path(runtime_dir, version)
@@ -395,7 +395,7 @@ def ensure_standalone(
     """确保 runtime_dir 内有可用 python-build-standalone，返回 runtime_dir.
 
     通过 :func:`_R` 延迟解析 ``download_standalone`` / ``extract_standalone``。
-    解压抛 :class:`EmbedError`（归档损坏，缓存文件已被 extract 侧删除）时
+    解压抛 :class:`EmbedError` （归档损坏，缓存文件已被 extract 侧删除）时
     重新下载一次自愈，两次失败才向上抛错。
     """
     python_bin = StandaloneRuntime.marker_path(runtime_dir, version)

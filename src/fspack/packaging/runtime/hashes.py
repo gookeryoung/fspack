@@ -3,12 +3,12 @@
 与 Win7 兼容 DLL 的 ``WIN7_EMBED_SHA256`` 同样的机制：下载/复用缓存归档时
 校验 sha256，检测镜像投毒、下载截断与 URL 指向错误版本。
 
-清单键为归档**文件名**（含版本、平台与 release tag）：
+清单键为归档**文件名** （含版本、平台与 release tag）：
 
 - Windows embed zip：取自 python.org 官方归档（版本与
   :data:`fspack.config.versions.KNOWN_EMBED_VERSIONS` 对齐）
 - python-build-standalone ``install_only`` tarball：取自 astral-sh
-  ``20260718`` release 的 ``SHA256SUMS``（Linux/macOS/Windows，含
+  ``20260718`` release 的 ``SHA256SUMS`` （Linux/macOS/Windows，含
   ``-freethreaded`` 变体）
 
 升级 :data:`fspack.config.versions.KNOWN_EMBED_VERSIONS` /

@@ -20,7 +20,7 @@ re-export），维持 ``fspack.packaging.nuitka.compile.*`` patch 路径不变�
 - ``_HEARTBEAT_INTERVAL`` / ``_MAX_COMPILE_WORKERS`` / ``_STREAM_ACCUM_LIMIT``
   / ``_COMPILE_TIMEOUT`` / ``_DRAIN_JOIN_TIMEOUT``
 - ``_atomic_write_text`` / ``_safe_unlink``
-- ``ThreadPoolExecutor``（被 ``CapturingTPE`` 替换测试）
+- ``ThreadPoolExecutor`` （被 ``CapturingTPE`` 替换测试）
 
 跨 mixin 调用（``cls.<method>()``）通过
 :class:`fspack.packaging.nuitka.protocol.NuitkaCompilerProtocol` 类型契约声明。
@@ -42,7 +42,7 @@ from fspack.core.metrics import StageRecorder
 from fspack.core.platform import Platform
 
 # -- 索引相关函数/常量：从 indexes.py re-export，维持 patch 路径。
-# 注意：``_atomic_write_text`` / ``_safe_unlink`` **单独在本模块定义薄封装**（直接调 util 层），
+# 注意：``_atomic_write_text`` / ``_safe_unlink`` **单独在本模块定义薄封装** （直接调 util 层），
 # 不从 indexes.py 导入——这样 indexes.py 内部的 dispatch 机制通过
 # ``getattr(compile_mod, "_atomic_write_text")`` 动态获取 compile 模块属性时，
 # 拿到的是 compile 层独立的薄封装（或被 monkeypatch 替换后的 mock 函数），
@@ -142,10 +142,10 @@ class NuitkaCompile:
     ``_ensure_ccache``。
 
     依赖 :class:`fspack.packaging.nuitka.strip.NuitkaStrip` 提供：
-    ``_strip_compiled_sources`` / ``_cleanup_build_dirs``（经 MRO 派发）。
+    ``_strip_compiled_sources`` / ``_cleanup_build_dirs`` （经 MRO 派发）。
 
     依赖 :class:`fspack.packaging.nuitka.progress.NuitkaProgress` 提供：
-    ``_stream_compile`` / ``_compile_files``（经 MRO 派发）。
+    ``_stream_compile`` / ``_compile_files`` （经 MRO 派发）。
     """
 
     @classmethod
@@ -183,7 +183,7 @@ class NuitkaCompile:
                 （与 ``_precompile_pyc``/``_strip_py_sources`` 的保护语义一致，
                 如 fspack 自构建时 ``assets/templates/`` 含完整示例项目模板）。
 
-        用 **standalone python**（``build_python_exe``）运行 nuitka，避免 embed runtime
+        用 **standalone python** （``build_python_exe``）运行 nuitka，避免 embed runtime
         python 不完整导致 reExecute 进程衍生。``build_python_exe`` 为 None 或不存在时
         回退到 runtime python（Linux runtime 已是完整 standalone，无需单独下载）。
 
@@ -205,7 +205,7 @@ class NuitkaCompile:
         不编译不删除，保留 ``.py`` 维持包标识（与 :func:`fspack.builder._strip_py_sources`
         策略一致，避免 PEP 420 命名空间包导致 ``.pyd``/``.pyc`` 不被识别为包成员）。
 
-        **入口文件跳过**（``entry_rels``）：入口包装器用 ``runpy.run_path()`` 显式
+        **入口文件跳过** （``entry_rels``）：入口包装器用 ``runpy.run_path()`` 显式
         指定 ``.py`` 路径调用用户代码（按 project_memory 约定，用户拒绝直接 import
         方案）。若入口 ``.py`` 被 Nuitka 编译后删除，``run_path`` 会
         ``FileNotFoundError``。故入口文件必须保留 ``.py`` 形态，由预编译字节码阶段
@@ -573,12 +573,12 @@ class NuitkaCompile:
         ``web-static-dirs`` 解析到 ``src_dir`` 下的绝对路径元组），透传给
         :meth:`compile_src` 排除其下 ``.py``，并纳入 :meth:`_stamp_key`。
 
-        ``compiler``（``auto``/``msvc``/``mingw``）透传给 :meth:`ensure_env`
-        （winlibs 预填充决策）与 :meth:`compile_src`（``--mingw64`` 强制 flag），
-        并纳入 :meth:`_stamp_key`（非 auto 时拼接，切换编译器强制重编）。
+        ``compiler`` （``auto``/``msvc``/``mingw``）透传给 :meth:`ensure_env`
+        （winlibs 预填充决策）与 :meth:`compile_src` （``--mingw64`` 强制 flag），
+        并纳入 :meth:`_stamp_key` （非 auto 时拼接，切换编译器强制重编）。
 
         **回退机制**：Nuitka 是可选优化（默认关闭），环境就绪失败时不应中断构建。
-        :meth:`ensure_env`（nuitka 安装、C 编译器检查）与 :meth:`_ensure_build_python`
+        :meth:`ensure_env` （nuitka 安装、C 编译器检查）与 :meth:`_ensure_build_python`
         （standalone python 下载）任一抛 :class:`NuitkaError` 时，warning 并 return，
         回退到 .pyc 模式（由 :func:`fspack.builder._precompile_pyc` 接管）。
         :meth:`compile_src` 的单文件编译失败不触发回退（已有 warning 继续）。

@@ -98,12 +98,12 @@ def _find_dist_exe(proj_dir: Path, name: str) -> Path | None:
     与 :func:`fspack.runner._find_exe` 同逻辑，但接收 ``proj_dir`` 而非
     project（doctor 在临时工作目录下构建，project 路径即 ``proj_dir``）。
 
-    Linux 优先原生无后缀可执行文件，回退 ``.exe``（用 wine 运行）；
+    Linux 优先原生无后缀可执行文件，回退 ``.exe`` （用 wine 运行）；
     Windows/macOS 仅查 ``.exe``。
 
     :param proj_dir: 项目根目录（含 ``dist/``）
     :param name: 可执行文件名（取自 ``pyproject.toml`` 的 ``name``）
-    :return: 可执行文件路径或 ``None``（未找到）
+    :return: 可执行文件路径或 ``None`` （未找到）
     """
     from fspack.core.platform import Platform, detect_platform
 
@@ -140,7 +140,7 @@ def _find_debug_python(proj_dir: Path, py_version: str | None = None) -> Path | 
     """查找 debug 模式用的 embed python 路径.
 
     Windows 用 ``dist/runtime/python.exe``，Linux/macOS 用
-    ``dist/runtime/python/bin/python3.X``（standalone python）。
+    ``dist/runtime/python/bin/python3.X`` （standalone python）。
 
     Linux/macOS 侧用 glob 枚举 ``bin/`` 下条目后按候选集精确匹配
     （``pythonX.Y`` > ``pythonX`` > ``python3`` > ``python``），避免
@@ -182,13 +182,13 @@ def _build_debug_cmd(
     - debug 模式用 console 子系统，``print`` 输出可见，便于诊断
     - Linux 用原生 standalone python（不需 wine），避免 wine 下 GUI 应用
       缺 X11/Qt 插件路径问题
-    - wrapper 显式设置 ``PYTHONHOME``（Linux）使 standalone python 找到标准库
+    - wrapper 显式设置 ``PYTHONHOME`` （Linux）使 standalone python 找到标准库
 
     :param proj_dir: 项目根目录（含 ``dist/``）
     :param name: 入口名（``pyproject.toml`` 的 ``name``）
     :param py_version: 项目 Python 版本（如 ``3.11.9``），用于 Linux/macOS
         侧 ``bin/`` 下解释器候选集精确匹配；``None`` 时仅匹配通用候选名
-    :return: ``(cmd, env)`` 或 ``None``（wrapper/embed python 缺失，调用方回退直跑 exe）
+    :return: ``(cmd, env)`` 或 ``None`` （wrapper/embed python 缺失，调用方回退直跑 exe）
     """
     from fspack.core.platform import Platform, detect_platform
 
@@ -447,7 +447,7 @@ def run_doctor_test(  # pragma: no cover
     结果，输出汇总表格。用于验证打包流程对所有模板项目的兼容性，CI 中
     可作为回归门禁。
 
-    ``profile.enabled=True``（``--test -P``）时，每个模板启用
+    ``profile.enabled=True`` （``--test -P``）时，每个模板启用
     ``profile=True`` 输出各阶段耗时报告，汇总表格追加性能分析（耗时
     排名、产物大小排名、总时间），并将一次运行聚合为单个剖析日志落盘
     （默认 ``<当前目录>/.benchmarks/fsp-d-<时间戳>.json``），

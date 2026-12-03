@@ -50,7 +50,7 @@ KNOWN_EMBED_VERSIONS: dict[str, str] = {
     "3.14": "3.14.6",
     # free-threaded build（PEP 703/779）：版本号末尾 't' 后缀标记，仅 Win10+ 目标。
     # python.org 官方**不**提供 freethreaded embed zip（``python-3.13.Xt-embed-amd64.zip``
-    # 不存在），仅随完整 installer 提供 ``python-3.13.Xt-amd64.exe``（含 t 变体运行时）。
+    # 不存在），仅随完整 installer 提供 ``python-3.13.Xt-amd64.exe`` （含 t 变体运行时）。
     # Windows+t 目标改用 astral-sh python-build-standalone 的 ``-freethreaded-install_only``
     # tarball（见 KNOWN_STANDALONE_VERSIONS），DLL 名 python313t.dll（非 python313.dll）。
     # 此处保留 3.13t/3.14t 键供版本解析/展示，但 KNOWN_EMBED_VERSIONS 不参与 t 版本下载。
@@ -145,8 +145,8 @@ def nuitka_version_for(py_version: str) -> str:
 def known_versions(target: Platform) -> dict[str, str]:
     """按目标平台返回已知 Python 版本映射.
 
-    Windows 用 :data:`KNOWN_EMBED_VERSIONS`（python.org embed zip 可用版本），
-    Linux 与 macOS 用 :data:`KNOWN_STANDALONE_VERSIONS`（python-build-standalone
+    Windows 用 :data:`KNOWN_EMBED_VERSIONS` （python.org embed zip 可用版本），
+    Linux 与 macOS 用 :data:`KNOWN_STANDALONE_VERSIONS` （python-build-standalone
     release 可用版本）。两侧最新补丁版本可能不同：如 3.11 Windows 最新 embed
     为 3.11.9，Linux/macOS standalone 为 3.11.15。
     """
@@ -205,7 +205,7 @@ def _normalize_py_version(version: str, versions: dict[str, str]) -> str | None:
         versions: 平台对应的已知版本映射（embed 或 standalone）。
 
     Returns:
-        完整版本号字符串，或 ``None``（未知短版本号）。
+        完整版本号字符串，或 ``None`` （未知短版本号）。
     """
     if version in versions:
         return versions[version]
@@ -225,7 +225,7 @@ def resolve_py_version(
     """解析最终使用的 Python 版本。
 
     优先级：
-    1. ``explicit``（``--py-version`` CLI 标志）—— 不满足 ``requires-python`` 时告警但仍使用
+    1. ``explicit`` （``--py-version`` CLI 标志）—— 不满足 ``requires-python`` 时告警但仍使用
     2. ``.python-version`` 文件 —— 不满足 ``requires-python`` 时告警并回退到自动选择
     3. ``requires-python`` 约束 —— 自动选择最高兼容已知版本
     4. ``default``

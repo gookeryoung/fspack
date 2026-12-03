@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -29,6 +28,7 @@ from fspack.packaging.size_report import (
 )
 from fspack.ui.console import console
 from tests._projects import write_project
+from tests._stubs import recording_build
 
 # ---- 辅助函数 ----
 
@@ -380,35 +380,10 @@ def test_size_report_total_size_formatted() -> None:
 # ---- CLI 层 --no-size-report 标志 ----
 
 
-def _make_minimal_project(tmp_path: Path) -> Path:
-    """创建最小可解析项目."""
-    return write_project(tmp_path)
-
-
 def test_cli_build_no_size_report_flag_passed_to_build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """``fsp b --no-size-report`` 透传 no_size_report=True 给 build()."""
-    _make_minimal_project(tmp_path)
-    captured: dict[str, Any] = {}
-
-    def fake_build(  # noqa: PLR0913
-        project: Path,
-        mirror: object = None,
-        py_version: str | None = None,
-        dist_dir: Path | None = None,
-        embed_cache: Path | None = None,
-        target: object = None,
-        options: object = None,
-        extra_index_urls: tuple[str, ...] = (),
-        find_links: tuple[str, ...] = (),
-        dry_run: bool = False,
-        log_file: Path | None = None,
-        log_format: object = None,
-        profile: bool = False,
-        profile_out: Path | None = None,
-        profile_compare: str | None = None,
-        auto_clean: bool = False,
-    ) -> None:
-        captured["options"] = options
+    write_project(tmp_path)
+    captured, fake_build = recording_build()
 
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path), "--no-size-report"])
@@ -417,28 +392,8 @@ def test_cli_build_no_size_report_flag_passed_to_build(tmp_path: Path, monkeypat
 
 def test_cli_build_without_no_size_report_defaults_false(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """未指定 --no-size-report 时 no_size_report=False."""
-    _make_minimal_project(tmp_path)
-    captured: dict[str, Any] = {}
-
-    def fake_build(  # noqa: PLR0913
-        project: Path,
-        mirror: object = None,
-        py_version: str | None = None,
-        dist_dir: Path | None = None,
-        embed_cache: Path | None = None,
-        target: object = None,
-        options: object = None,
-        extra_index_urls: tuple[str, ...] = (),
-        find_links: tuple[str, ...] = (),
-        dry_run: bool = False,
-        log_file: Path | None = None,
-        log_format: object = None,
-        profile: bool = False,
-        profile_out: Path | None = None,
-        profile_compare: str | None = None,
-        auto_clean: bool = False,
-    ) -> None:
-        captured["options"] = options
+    write_project(tmp_path)
+    captured, fake_build = recording_build()
 
     monkeypatch.setattr("fspack.builder.build", fake_build)
     cli.main(["b", str(tmp_path)])

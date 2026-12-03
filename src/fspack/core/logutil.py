@@ -4,7 +4,7 @@
 在 80 列重定向终端会折成 2-3 行，占掉大量行数。本模块提供：
 
 - :func:`short_path`：默认按显示宽度做「中间省略」截断，保留盘符/根与前缀、
-  以及文件名；``-v``（:func:`configure` 置 verbose）直接返回完整路径。
+  以及文件名；``-v`` （:func:`configure` 置 verbose）直接返回完整路径。
   被截断时把完整路径写一条 DEBUG 日志——``-v`` 与 CI 默认日志文件（root
   置 DEBUG）仍能找回原值，默认终端不显示。
 - :func:`display_width` / :func:`truncate_middle`：按 East Asian Width 计算
@@ -71,7 +71,7 @@ def reset() -> None:
 
 
 def is_verbose() -> bool:
-    """当前是否处于 ``-v``（DEBUG）模式."""
+    """当前是否处于 ``-v`` （DEBUG）模式."""
     return _state.verbose
 
 
@@ -177,7 +177,7 @@ def _tokens(text: str) -> list[str]:
 def wrap_message(text: str, width: int) -> list[str]:
     """按显示宽度把日志消息折成多行，优先在路径分隔符/空格后断开.
 
-    - 每行显示宽度不超过 ``width``（CJK 按 2 列，不按 ``len()`` 硬切）；
+    - 每行显示宽度不超过 ``width`` （CJK 按 2 列，不按 ``len()`` 硬切）；
     - 断点只在目录分隔符与空格之后，**不会把文件名切成两半**；
     - 单个片段长于 ``width`` 时（如超长文件名）退回中间省略，至少保住尾部
       文件名——这是唯一会丢失内容的兜底，完整原文仍在日志文件里。

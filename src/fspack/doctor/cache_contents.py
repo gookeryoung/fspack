@@ -2,7 +2,7 @@
 
 离线模式（``FSPACK_OFFLINE=1``）下所有下载阶段跳过网络，仅使用本地缓存，
 缓存缺失即构建失败且报错点分散在各阶段。本模块为 ``fsp doctor`` 提供各
-压缩包缓存的**内容盘点**（版本清单 + 总体积），用户可对照目标 Python
+压缩包缓存的**内容盘点** （版本清单 + 总体积），用户可对照目标 Python
 版本确认缓存是否就绪，离线问题前置排查：
 
 - ``embed``：Windows embed python zip（``python-<version>-embed-amd64.zip``）
@@ -65,12 +65,12 @@ __all__ = [
     "_check_winlibs_contents",
 ]
 
-# nuitka 构建用 python 的版本目录名：``<py_version>``（如 ``3.11.15``/
+# nuitka 构建用 python 的版本目录名：``<py_version>`` （如 ``3.11.15``/
 # ``3.13.14t``，free-threaded 版本号带 t 后缀，见
 # NuitkaStandalone._build_python_cache_dir）
 _NUITKA_DIR_RE = re.compile(r"^\d+\.\d+\.\d+t?$")
 
-# nuitka sdist 归档名：``nuitka-<ver>.tar.gz``（PyPI 官方大写 ``Nuitka-``，
+# nuitka sdist 归档名：``nuitka-<ver>.tar.gz`` （PyPI 官方大写 ``Nuitka-``，
 # 部分镜像规范化为小写，大小写不敏感；与 env.py `_find_local_nuitka_sdist`
 # 的识别口径一致）
 _NUITKA_SDIST_RE = re.compile(r"^nuitka-(\d+(?:\.\d+)+)\.tar\.gz$", re.IGNORECASE)

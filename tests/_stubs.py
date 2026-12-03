@@ -14,10 +14,11 @@
 - :func:`symlink_or_skip`：符号链接守卫，Windows 无权限时跳过（trim/runtime_stage 测试族共用）
 - :func:`make_standalone_runtime`：构造最小 standalone runtime 目录树（trim/runtime_stage 测试族共用）
 - :func:`fake_compileall_runner`：模拟 compileall 生成真实 .pyc（pyc/executor 测试族共用）
+- :func:`recording_build`：记录 ``builder.build`` 调用参数（cli/pipeline 测试族共用）
 
 仅提取重复 ≥ 2 处且完全一致的符号；带额外字段的嵌套桩（如 ``test_runner.py``
-中带 ``args`` 的 ``_Completed``）保留本地定义。``_make_info``/``_make_tar``/
-``_copy_example`` 等仅 1-2 处且签名差异较大，不提取。
+中带 ``args`` 的 ``_Completed``）保留本地定义。``_make_info`` / ``_make_dist``
+等工程构造工厂统一放在 :mod:`tests._projects`。
 """
 
 from __future__ import annotations
@@ -40,6 +41,7 @@ __all__ = [
     "make_nuitka_cache",
     "make_standalone_runtime",
     "patch_winlibs_hit",
+    "recording_build",
     "setup_embed_mocks",
     "symlink_or_skip",
     "write_frontend_pkg",
@@ -286,3 +288,46 @@ def write_frontend_pkg(root: Path, *, build: bool = True) -> Path:
     scripts = {"build": "vite build"} if build else {"dev": "vite"}
     (root / "package.json").write_text(json.dumps({"name": root.name, "scripts": scripts}), encoding="utf-8")
     return root
+
+
+def recording_build() -> tuple[dict[str, Any], Any]:
+    """构造记录 `builder.build` 关键字参数的桩，返回 ``(captured, fake_build)``.
+
+    调用方只需断言 ``captured`` 中的键；不关注未传的默认值。
+    """
+    captured: dict[str, Any] = {}
+
+    def fake_build(  # noqa: PLR0913
+        project: Path,
+        mirror: Any = None,
+        py_version: str | None = None,
+        dist_dir: Path | None = None,
+        embed_cache: Path | None = None,
+        target: Any = None,
+        options: Any = None,
+        extra_index_urls: Any = (),
+        find_links: Any = (),
+        dry_run: bool = False,
+        log_file: Path | None = None,
+        log_format: Any = None,
+        profile: Any = None,
+        auto_clean: bool = False,
+    ) -> None:
+        captured.update(
+            project=project,
+            mirror=mirror,
+            py_version=py_version,
+            dist_dir=dist_dir,
+            embed_cache=embed_cache,
+            target=target,
+            options=options,
+            extra_index_urls=extra_index_urls,
+            find_links=find_links,
+            dry_run=dry_run,
+            log_file=log_file,
+            log_format=log_format,
+            profile=profile,
+            auto_clean=auto_clean,
+        )
+
+    return captured, fake_build

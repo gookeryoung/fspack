@@ -61,8 +61,8 @@ class NuitkaEnv:
     所有方法为 staticmethod/classmethod，无实例状态。
     通过 :class:`fspack.packaging.nuitka.NuitkaCompiler` 多继承组合使用。
 
-    不提供 ``_ensure_build_python``（由 :class:`NuitkaStandalone` 提供）与
-    ``_ensure_ccache``（由 :class:`NuitkaCcache` 提供），这两个方法的 stub 与
+    不提供 ``_ensure_build_python`` （由 :class:`NuitkaStandalone` 提供）与
+    ``_ensure_ccache`` （由 :class:`NuitkaCcache` 提供），这两个方法的 stub 与
     真实实现均在对应 mixin 中。:class:`NuitkaCompile` 通过 MRO 派发调用。
     """
 
@@ -85,7 +85,7 @@ class NuitkaEnv:
     def _find_local_nuitka_sdist(nuitka_ver: str) -> Path | None:
         """在 wheel 缓存目录（``<cache_root>/wheels``）递归查找锁定版本的 nuitka sdist 归档.
 
-        精确匹配文件名 ``nuitka-<ver>.tar.gz``（大小写不敏感：PyPI 官方 sdist 为
+        精确匹配文件名 ``nuitka-<ver>.tar.gz`` （大小写不敏感：PyPI 官方 sdist 为
         ``Nuitka-<ver>.tar.gz``，部分镜像规范化为小写），版本不匹配的归档不识别
         （避免装错版本破坏版本锁定约束）。缓存根与任意子目录均扫描，与
         :meth:`NuitkaWinlibs._find_local_winlibs_archive` 的本地归档识别模式一致：
@@ -146,7 +146,7 @@ class NuitkaEnv:
     def _build_compile_env(target: Platform, ccache_exe: Path | None) -> dict[str, str]:
         """构建注入 Nuitka 子进程的环境变量：重定向缓存、Linux 设 ``CC``.
 
-        **全平台缓存重定向**（``NUITKA_CACHE_DIR`` → ``<cache_root>/nuitka-work``）：
+        **全平台缓存重定向** （``NUITKA_CACHE_DIR`` → ``<cache_root>/nuitka-work``）：
         Nuitka 默认把 clcache/scons-config 等编译中间缓存写到系统位置
         （Windows ``%LOCALAPPDATA%\\Nuitka\\Nuitka\\Cache``、Linux
         ``~/.cache/Nuitka``）。历史教训：系统位置可能沉淀其他工具/旧版本
@@ -164,18 +164,18 @@ class NuitkaEnv:
           最高）；无 MSVC 时 py<3.13 默认即 winlibs，py>=3.13 由编译命令
           ``--mingw64 --experimental=force-mingw64`` 强制（zig 产物可能损坏
           不再使用）
-        - ``CFLAGS``：scons 自设 ``_WIN32_WINNT``（Nuitka 4.1.3 无条件
+        - ``CFLAGS``：scons 自设 ``_WIN32_WINNT`` （Nuitka 4.1.3 无条件
           ``0x0601`` 即 Win7，2.5.1 mingw 分支 ``0x0501`` 更保守），fspack
           再注入同宏触发 "Inherited CFLAGS" 提示且值被覆盖，纯冗余已删除
           （Win7 兼容不受影响，见上两版本自设值）
         - ``NUITKA_CACHE_DIR``：编译中间缓存（clcache/scons-config 等）
           重定向到 ``<cache_root>/nuitka-work``，隔离系统位置的陈旧污染
         - ``NUITKA_CACHE_DIR_DOWNLOADS``：下载缓存（winlibs gcc/zig）单独
-          指向 ``<cache_root>/nuitka-winlibs-mingw``（专属变量优先于
+          指向 ``<cache_root>/nuitka-winlibs-mingw`` （专属变量优先于
           ``NUITKA_CACHE_DIR``），与 :meth:`ensure_winlibs_mingw` 预填充
           布局一致，scons 检测 gcc.exe 已存在即缓存命中不下载
 
-        **Linux**：重定向 ``NUITKA_CACHE_DIR``（同上）并始终设置 ``CC``
+        **Linux**：重定向 ``NUITKA_CACHE_DIR`` （同上）并始终设置 ``CC``
         指定 C 编译器。Nuitka 4.x 内置 zig 作为可选 C 编译器，默认交互式
         询问是否下载。即使用 ``--assume-yes-for-downloads`` 自动接受，
         离线时仍会等待下载超时。显式设置 ``CC`` 让 scons 直接用指定编译器，
@@ -312,8 +312,8 @@ class NuitkaEnv:
         fspack 用 uv 管理开发环境，uv venv 默认无 pip。按 rule-01 错误自主恢复
         原则，缺 pip 时先尝试两轮自救：
 
-        1. ``python -m ensurepip --default-pip``（标准库 ensurepip，uv venv 可能精简掉）
-        2. ``uv pip install pip``（uv 显式安装 pip 到当前 venv）
+        1. ``python -m ensurepip --default-pip`` （标准库 ensurepip，uv venv 可能精简掉）
+        2. ``uv pip install pip`` （uv 显式安装 pip 到当前 venv）
 
         两轮均失败才 raise :class:`NuitkaError`，避免用户手动中断。
         """
@@ -416,7 +416,7 @@ class NuitkaEnv:
     def _verify_nuitka_installed(cls: type[NuitkaCompilerProtocol], cache_dir: Path) -> None:
         """验证安装后缓存目录有 nuitka 包，缺失 raise :class:`NuitkaError`.
 
-        经 ``cls`` 调用 ``_is_nuitka_cached``（保持测试可经
+        经 ``cls`` 调用 ``_is_nuitka_cached`` （保持测试可经
         ``NuitkaCompiler._is_nuitka_cached`` monkeypatch 拦截）。
         """
         if not cls._is_nuitka_cached(cache_dir):
@@ -442,7 +442,7 @@ class NuitkaEnv:
 
         1. :meth:`_check_c_compiler` 检查 C 编译器，缺失 raise :class:`NuitkaError`
         2. Windows：:meth:`NuitkaWinlibs.ensure_winlibs_mingw` 预填充 winlibs gcc
-           到 ``<cache_root>/nuitka-winlibs-mingw``（全版本：py<3.13 scons 默认
+           到 ``<cache_root>/nuitka-winlibs-mingw`` （全版本：py<3.13 scons 默认
            走 winlibs，py>=3.13 由编译命令 ``--mingw64`` 强制走 winlibs），
            scons 编译时缓存命中不下载。``compiler="mingw"`` 时无视 MSVC
            恒预填充（编译命令 ``--mingw64`` 顶掉 MSVC，scons 需 winlibs 缓存）；

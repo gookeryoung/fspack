@@ -71,7 +71,7 @@ def run(
     入口执行），定位启动性能优化点。旧 dist 的 wrapper 无 timing 打点时
     汇总缺 wrapper 段，重新构建后完整。
 
-    ``options.profile``（需 ``enabled=True``）：剖析数据落盘为 JSON 日志
+    ``options.profile`` （需 ``enabled=True``）：剖析数据落盘为 JSON 日志
     （默认 ``<项目>/.benchmarks/fsp-r-<时间戳>.json``，``out`` 可指定目录
     或 ``.json`` 文件）；``compare`` 为 ``"last"`` 时与最近一次启动剖析
     日志对比，否则按基准文件路径对比（差异表格标红回归/标绿改善）；
@@ -164,9 +164,9 @@ def _save_and_compare_run_profile(log_data: dict[str, Any], project: Path, opts:
     """落盘启动剖析日志并按需渲染历史对比（``--profile-out``/``--profile-compare``）.
 
     与构建侧 :func:`fspack.packaging.pipeline.executor._save_and_compare_profile`
-    对称：落盘默认目录 ``<项目>/.benchmarks/``（前缀 ``fsp-r-`` 与构建日志
+    对称：落盘默认目录 ``<项目>/.benchmarks/`` （前缀 ``fsp-r-`` 与构建日志
     ``fsp-b-`` 区分）；对比逻辑复用
-    :func:`fspack.packaging.profile_log.compare_with_baseline`（日志类别
+    :func:`fspack.packaging.profile_log.compare_with_baseline` （日志类别
     :data:`RUN_LOG_KIND`：前缀过滤 + 5ms 阶段显著阈值 + 中文文案标签）。
     """
     # 延迟导入：profile_log 触发 rich 渲染链加载，仅在 profile 运行时执行

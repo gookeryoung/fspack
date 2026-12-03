@@ -4,7 +4,7 @@
 ----
 kernel32 / kernelbase 是 KnownDLL，无法用同名 DLL 遮蔽。第三方 wheel 的
 扩展（pydantic-core 2.18+、psycopg binary 自带的 libpq 等）静态导入
-``kernel32!GetSystemTimePreciseAsFileTime``（Win8+ 引入），Win7 SP1 加载时
+``kernel32!GetSystemTimePreciseAsFileTime`` （Win8+ 引入），Win7 SP1 加载时
 loader 按名解析失败，报 ERROR_PROC_NOT_FOUND(127)——用户可见的文案即
 "找不到指定的程序"，表现为 ``ImportError: DLL load failed while
 importing _pydantic_core``。
@@ -411,7 +411,7 @@ def patch_dist_win7(
     最终兼容状态。
 
     增量：每文件结论按 (size, mtime_ns) + 规则源码签名缓存到
-    ``<dist>/build/action-win7patch.json``（``cache_dir`` 可覆盖），未变更
+    ``<dist>/build/action-win7patch.json`` （``cache_dir`` 可覆盖），未变更
     文件直接复用"无需改写"或"已改写"结论，省去重复读 PE 字节。改写后按
     **写回后的** stat 记账，下一次构建才能命中；文件被重新解压覆盖时 mtime
     变化即重扫。只有本次真正发生改写的文件才出现在返回值里。

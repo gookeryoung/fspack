@@ -1,7 +1,7 @@
 # ADR 0002：项目结构布局与包内分层
 
 - 状态：已接受（2026-06，P0-P5 落地；0.7.0 已删除旧路径兼容垫片）
-- 关联：`docs/adr/0001-layering.md`（依赖方向）、`tests/unit/core/test_layout.py`（守卫）
+- 关联：`docs/adr/0001-layering.md` （依赖方向）、`tests/unit/core/test_layout.py` （守卫）
 - 目标：把平铺的入口/工具/资源收拢为可读、可扩展、可验证的目录结构，
   同时保持 ADR-0001 的依赖方向与 CLI 懒加载性能约束不变。
 
@@ -42,7 +42,7 @@ cli/commands → builder/runner/doctor/templates/packaging（服务与编排）
              → core（叶子） + ui（仅展示入口）
 ```
 
-- `core` 不得 import `core` 以外的任何 `fspack.*`（`exceptions` 除外，见守卫）。
+- `core` 不得 import `core` 以外的任何 `fspack.*` （`exceptions` 除外，见守卫）。
 - `ui` 只能依赖 `core`；展示层不得被纯逻辑模块反向依赖。
 - `packaging` 的 display allowlist 继续由 `tests/unit/core/test_layout.py` 双向校验。
 - 原有 facade（`builder.py`、各包 `__init__.py`）保留，门面允许转出口。

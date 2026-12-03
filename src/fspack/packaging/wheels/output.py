@@ -37,7 +37,7 @@ _PIP_SUCCESS_LINE_RE = re.compile(r"^Successfully downloaded (.+)$", re.MULTILIN
 def _parse_pip_download_wheels(stdout: str) -> list[str]:
     """解析 pip download stdout，提取本次涉及的 wheel 文件名（含传递依赖）。
 
-    匹配 ``Saved <path>.whl``（新下载）和 ``File was already downloaded <path>.whl``（已存在跳过）。
+    匹配 ``Saved <path>.whl`` （新下载）和 ``File was already downloaded <path>.whl`` （已存在跳过）。
     返回 wheel 文件名列表（去重保序）。
 
     pip 回溯解析会把被放弃的候选版本也打印成 Saved/File was already downloaded
@@ -201,7 +201,7 @@ def _select_coherent_wheels(wheel_names: list[str], cache_dir: Path) -> list[str
     消解策略：
 
     1. 按规范化包名分组，单候选组直接保留；
-    2. 冲突组用 wheel METADATA 的 ``Requires-Dist``（仅无环境标记的依赖）做
+    2. 冲突组用 wheel METADATA 的 ``Requires-Dist`` （仅无环境标记的依赖）做
        约束回溯：每个包选一个版本，使全部选中 wheel 的依赖约束互相满足。
        候选按 stdout 中出现顺序的**逆序**尝试——pip 回溯从新到旧，最终版本
        最后打印，优先命中 pip 的实际选择；

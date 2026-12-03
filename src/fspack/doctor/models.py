@@ -133,11 +133,11 @@ class CacheHealthReport:
 
     字段分两类：
 
-    - **wheels 专用**（``total_deps_files``/``corrupt_deps_files``/``stale_deps_files``/
+    - **wheels 专用** （``total_deps_files``/``corrupt_deps_files``/``stale_deps_files``/
       ``missing_wheels``/``orphan_wheels``/``total_wheels``/``orphan_size_bytes``）：
       由 :func:`fspack.doctor.envs._scan_cache_health` 填充，描述 wheels 目录特有的
       ``.deps-*.json`` ↔ ``*.whl`` 引用关系。
-    - **通用**（``cache_type``/``corrupt_files``/``stale_files``/``orphan_files``/
+    - **通用** （``cache_type``/``corrupt_files``/``stale_files``/``orphan_files``/
       ``missing_files``/``total_files``/``issues_size_bytes``）：所有 cache 类型共用，
       描述无引用关系的纯文件级健康状态（embed/standalone/nuitka/loaders/ccache/tkinter 用）。
 

@@ -20,12 +20,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Release 的 PyPI job 在构建前校验 tag 与包版本一致，避免 tag 与产物版本漂移
 - `.pre-commit-config.yaml` 增加 `check-toml` / `check-yaml` / `check-added-large-files` 钩子；README / CONTRIBUTING / 文档站的开发命令统一改为 `make` 快反馈入口
 - `make push` 只推当前分支，不再自动推 tag：tag 与发布仍由人工授权，避免一次 `make push` 意外触发 Release
+- 测试样板收敛：删除 config 中重复的 analyzer 用例；`_make_minimal_project` / `_make_info` / `_make_dist` / `fake_build` 统一到 `tests/_projects.py` 与 `tests/_stubs.py`；补充 uv 离线解析、manifest 分发、公开 API、默认图标与 NSIS 平台契约测试
+- 开发期目录集合统一到 `fspack.core.devdirs`，`fingerprint` / `recursive` / `icon` / `sync` 共享基础集合；ELF / Mach-O 依赖解析共用 `dep_analyzer.dispatch`
+- `.copier-answers.yml` 的 `min_python_version` 修正为 3.8；ruff 固定为 `0.16.8`，与 pre-commit 同步
+- 修复全部 Sphinx 告警（159 → 0）：统一中文全角括号与行内标记的空格、补齐列表/定义列表空行、消除 autodoc 重复目标；`make doc` 与 CI docs job 启用 `-W --keep-going`，ReadTheDocs 同步 `fail_on_warning: true`
 
 ### Removed
 - 移除 `tox.ini`、`tox` / `tox-uv` 开发依赖与 `make tox`：多 Python 版本验证已由 CI 的 3.8–3.14 矩阵覆盖，不再维护第二套环境构建配置
 - 移除 `make pub` 手动上传 PyPI 的路径，发布统一走 tag → `release.yml` OIDC，避免绕过发布校验
 - 删除未纳入文档树且链接已失效的 `docs/analysis/*.md`；`docs/changelog.rst` 不再复制整份历史，改为指向仓库根 `CHANGELOG.md` 与 GitHub Releases
 - 清理 Trae 残留配置：移除 `.gitignore` 的 `/.trae/` 与 `[tool.fspack].exclude` 的 `.trae`；AGENTS 直接作为 Trae 的原生入口，不维护工具专属副本。产品默认跳过列表仍保留 `.trae`，用于忽略用户项目中的 Trae 工作目录
+- 删除 `docs/dev/performance.md` 的历史迭代记录与历史基线快照；`docs/dev/integration.md` 的自身发布流程改为链接 `release.yml`；README / `docs/index.rst` 中重复的安装、使用与平台细节收敛为链接
 
 ### Fixed
 - 修复 `.github/ISSUE_TEMPLATE/bug_report.yml` 的 `placeholder` 未加引号导致 YAML 冒号解析失败（`check-yaml` 已可守护）

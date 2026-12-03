@@ -1,7 +1,7 @@
 """Qt 库精简规则：白名单 + 子模块依赖闭包.
 
-facade 模块：编排 :mod:`fspack.slim.qt_helpers`（文件名归一化与判断）与
-:mod:`fspack.slim.qt_closure`（依赖映射与闭包计算）实现 Qt 库精简规则。
+facade 模块：编排 :mod:`fspack.slim.qt_helpers` （文件名归一化与判断）与
+:mod:`fspack.slim.qt_closure` （依赖映射与闭包计算）实现 Qt 库精简规则。
 本模块保留 :class:`QtSlimSpec` 的 ``classify_entry`` 入口逻辑。
 
 适用于 PySide2/PySide6/PyQt5/PyQt6。采用白名单+动态扩展机制：
@@ -21,7 +21,7 @@ facade 模块：编排 :mod:`fspack.slim.qt_helpers`（文件名归一化与判�
   - ``opengl32sw.dll`` 仅 OpenGL 相关模块（OpenGL/Quick/Multimedia 等）闭包内保留
 - WebEngine DevTools 调试资源（``*.debug.pak``/``*.debug.bin``）始终剥离
 
-依赖闭包：用户 ``import QtWidgets`` 时自动加入 ``Gui``/``Core``（C 层链接依赖，
+依赖闭包：用户 ``import QtWidgets`` 时自动加入 ``Gui``/``Core`` （C 层链接依赖，
 AST 无法发现），无需用户显式声明或 ``--keep-module``。
 """
 

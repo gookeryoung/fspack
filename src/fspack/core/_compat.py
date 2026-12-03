@@ -6,7 +6,7 @@
 提供：
 
 - :mod:`tomllib` / :mod:`tomli` — TOML 解析统一入口，``tomllib`` 不可用时回退
-  到 ``tomli``（其 API 与 ``tomllib`` 完全一致）。
+  到 ``tomli`` （其 API 与 ``tomllib`` 完全一致）。
 - :func:`override` — Python 3.12+ :func:`typing.override`，低版本回退到
   :func:`typing_extensions.override`。
 - :class:`StrEnum` — Python 3.11+ :class:`enum.StrEnum`，低版本回退到

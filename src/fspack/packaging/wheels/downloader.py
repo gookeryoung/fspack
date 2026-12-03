@@ -146,7 +146,7 @@ def download_wheels(  # noqa: PLR0913
     强制走 ``uv pip compile --generate-hashes`` 路径生成带哈希的 requirements.txt，
     再 ``pip download --require-hashes -r requirements.txt`` 校验下载。
     该模式下跳过依赖解析缓存的读取与写入——缓存只存 wheel 文件名，命中即等于
-    静默跳过校验。uv 不可用时抛 :class:`DependencyError`（fail-fast），不再静默降级。
+    静默跳过校验。uv 不可用时抛 :class:`DependencyError` （fail-fast），不再静默降级。
 
     ``pypi_index`` 防御性清理：strip 首尾空白与 markdown 反引号/引号包裹
     （从文档复制 URL 常带入 `` `url` `` 形式，pip/uv 不识别反引号导致

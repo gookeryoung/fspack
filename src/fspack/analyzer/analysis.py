@@ -1,8 +1,8 @@
 """AST 依赖分析编排：``analyze_dependencies`` 主入口 + 串行/并行解析调度.
 
 从 :mod:`fspack.analyzer` facade 迁入的业务实现（facade 仅保留 re-export）。
-编排 :mod:`fspack.analyzer.ast_scan`（AST 解析）与
-:mod:`fspack.analyzer.fingerprint`（源码指纹排除目录）完成依赖分析，
+编排 :mod:`fspack.analyzer.ast_scan` （AST 解析）与
+:mod:`fspack.analyzer.fingerprint` （源码指纹排除目录）完成依赖分析，
 本地包识别与进程池 worker 函数集中在本模块。
 
 进程池 worker（``_parse_file_worker``/``_init_parse_worker``）须保持模块级
@@ -266,10 +266,10 @@ _PARSE_TOTAL_TIMEOUT = 300.0
 
 
 # worker 进程状态：由 :func:`_init_parse_worker` 设置，避免每个 worker 重新
-# 构建 :data:`STDLIB_FALLBACK`（3.8/3.9 ~200 元素 frozenset）。用 dict 容器
+# 构建 :data:`STDLIB_FALLBACK` （3.8/3.9 ~200 元素 frozenset）。用 dict 容器
 # 避免 ``global`` 语句（ruff PLW0603），worker 通过 ``_WORKER_STATE["stdlib"]``
 # 读取预加载的 :data:`_STDLIB`。主进程不使用此容器——主进程直接用模块级
-# :data:`_STDLIB`（:mod:`fspack.analyzer.ast_scan`）。
+# :data:`_STDLIB` （:mod:`fspack.analyzer.ast_scan`）。
 _WORKER_STATE: dict[str, frozenset[str]] = {"stdlib": frozenset()}
 
 
@@ -280,7 +280,7 @@ def _init_parse_worker(stdlib: frozenset[str]) -> None:
     将主进程已构建的 :data:`_STDLIB` 传递给 worker，避免 worker 重新构建
     （3.8/3.9 的 :data:`STDLIB_FALLBACK` 构建开销）并确保与主进程分类一致。
 
-    worker 启动时已通过 spawn 导入 :mod:`fspack.analyzer.analysis`（pickle
+    worker 启动时已通过 spawn 导入 :mod:`fspack.analyzer.analysis` （pickle
     反序列化定位定义模块，连带加载 :mod:`fspack.analyzer.ast_scan`），
     initializer 在此之后执行，使第一次 :func:`_parse_file_worker` 调用时
     ``_WORKER_STATE["stdlib"]`` 已就绪，无需模块属性查找。
@@ -300,7 +300,7 @@ def _parse_file_worker(
     ``_WORKER_STATE["stdlib"]`` 为空时（主进程直接调用、或 initializer 未设置）
     回退到模块级 :data:`_STDLIB`，保证主进程直接调用（如单元测试）也能正确分离。
 
-    错误文件返回空结果与错误列表 ``([], [], {}, [(py, error_msg)])``（iter-138）：
+    错误文件返回空结果与错误列表 ``([], [], {}, [(py, error_msg)])`` （iter-138）：
     不再静默跳过，记录 ``(绝对路径 str, 错误信息)`` 元组供主进程格式化报告。
     模块级函数确保可 pickle 跨进程传递；接收 ``str`` 路径（比 ``Path`` 序列化更轻量）。
 
@@ -468,7 +468,7 @@ def _data_dir_prefixes(root: Path, data_dirs: tuple[Path, ...]) -> tuple[tuple[s
     """把绝对 ``data_dirs`` 预转换为相对 ``root`` 的 parts 前缀元组.
 
     遍历中的 ``data_dirs`` 判断改用纯字符串 parts 前缀比较后，此预转换把
-    "每条目一次 ``Path.resolve()``（Windows ~20-50µs）"降为"整个遍历一次"。
+    "每条目一次 ``Path.resolve()`` （Windows ~20-50µs）"降为"整个遍历一次"。
     ``data_dir`` 不在 ``root`` 树内（不同盘符/绝对路径指向树外，
     ``relative_to`` 抛 ``ValueError``）时丢弃——原实现逐条目 resolve 后
     ``relative_to`` 同样永不匹配，行为等价。

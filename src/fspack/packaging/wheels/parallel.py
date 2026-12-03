@@ -10,8 +10,8 @@
 （:func:`fspack.packaging.wheels.sdist._handle_sdist_fallback`），构建
 成功后仅重试失败的包，最终合并所有 stdout 返回。
 
-依赖方向：:mod:`fspack.packaging.wheels.uv_bridge`（输出格式转换/平台映射）
-与 :mod:`fspack.packaging.wheels.sdist`（回退构建）为顶层导入；
+依赖方向：:mod:`fspack.packaging.wheels.uv_bridge` （输出格式转换/平台映射）
+与 :mod:`fspack.packaging.wheels.sdist` （回退构建）为顶层导入；
 :mod:`fspack.packaging.wheels.process` 的流式输出与下载监控
 （``_stream_subprocess``/``_DownloadMonitor``）为惰性导入（通过模块属性访问，
 便于测试 monkeypatch，也避免顶层耦合进程执行块）。
@@ -190,8 +190,8 @@ def _download_one_resolved(
 ) -> subprocess.CompletedProcess[str]:
     """下载单个已解析 wheel（``pip download --no-deps <req>``）.
 
-    ``stream=False``（默认，并行模式）用 ``subprocess.run`` 捕获 stdout/stderr，
-    不流式输出（多进程 stderr 交错混乱）。``stream=True``（单包模式）用
+    ``stream=False`` （默认，并行模式）用 ``subprocess.run`` 捕获 stdout/stderr，
+    不流式输出（多进程 stderr 交错混乱）。``stream=True`` （单包模式）用
     :func:`fspack.packaging.wheels.process._stream_subprocess` 实时流式输出
     pip 的非进度条输出（如 ``Downloading X.whl`` 行）。
 
@@ -258,8 +258,8 @@ def _download_resolved_parallel(resolved: list[str], ctx: DownloadContext) -> su
     """并行下载 uv 解析出的精确版本 wheel.
 
     用 :class:`~concurrent.futures.ThreadPoolExecutor` 并发调用 ``uv pip
-    download --no-deps``（``ctx.uv_path`` 非 None 时）或 ``pip download
-    --no-deps``（uv 不可用或单包 uv 下载失败回退），I/O 密集网络下载场景下
+    download --no-deps`` （``ctx.uv_path`` 非 None 时）或 ``pip download
+    --no-deps`` （uv 不可用或单包 uv 下载失败回退），I/O 密集网络下载场景下
     相比串行 ``-r requirements.txt`` 显著提速。
 
     失败处理：单个包下载失败时收集其异常。若全部成功则合并 stdout 返回；

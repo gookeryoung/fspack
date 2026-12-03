@@ -19,7 +19,7 @@
 为何不用 stub 方法占位：
 
 NuitkaCompile 顶部原有 10 个 stub 方法（``raise NotImplementedError``），
-但 NuitkaStrip 调 ``cls._verify_compiled_modules``（NuitkaVerify 提供）不能
+但 NuitkaStrip 调 ``cls._verify_compiled_modules`` （NuitkaVerify 提供）不能
 stub——NuitkaStrip 在 MRO 中位于 NuitkaVerify 前面，stub 会覆盖 NuitkaVerify
 的真实实现破坏运行时。Protocol 方案统一所有 mixin 的类型声明，无需 stub。
 """

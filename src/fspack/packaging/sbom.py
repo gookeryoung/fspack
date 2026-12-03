@@ -13,7 +13,7 @@
 SPDX 2.3 字段映射：
 
 - ``spdxVersion``: 固定 ``"SPDX-2.3"``
-- ``dataLicense``: 固定 ``"CC0-1.0"``（SPDX 规范要求）
+- ``dataLicense``: 固定 ``"CC0-1.0"`` （SPDX 规范要求）
 - ``SPDXID``: ``"SPDXRef-DOCUMENT"``
 - ``name``: 项目名（来自 :class:`ProjectInfo`）
 - ``documentNamespace``: ``https://fspack.dev/spdx/<name>-<version>-<uuid>``
@@ -25,7 +25,7 @@ SPDX 2.3 字段映射：
 1. ``METADATA`` 文件 ``License-Expression:`` 字段（PEP 639，SPDX 表达式）
 2. ``METADATA`` 文件 ``License:`` 字段（古典 License 字段，可能含非 SPDX 文本）
 3. ``License-File:`` 字段存在时返回 ``"LicenseRef-<name>"`` 指向随包分发许可证文件
-4. 都无时返回 ``"NOASSERTION"``（SPDX 规范定义的"无法判断"标识）
+4. 都无时返回 ``"NOASSERTION"`` （SPDX 规范定义的"无法判断"标识）
 
 SHA256 计算：扫描 ``*.dist-info/RECORD`` 文件列出所有文件，按相对路径排序后
 对每个文件计算 SHA256 并拼接，最终对拼接结果计算 SHA256 作为包的整体校验和。
@@ -66,7 +66,7 @@ _DOCUMENT_SPDXID = "SPDXRef-DOCUMENT"
 _TOOL_NAME = "fspack"
 _NOASSERTION = "NOASSERTION"
 
-# METADATA 字段正则：``License-Expression:`` 与 ``License:``（PEP 639 vs 古典）
+# METADATA 字段正则：``License-Expression:`` 与 ``License:`` （PEP 639 vs 古典）
 # License-Expression 优先（PEP 639 标准化 SPDX 表达式），License 次之（可能含自由文本）
 _LICENSE_EXPR_RE = re.compile(r"^License-Expression:\s*(.+?)\s*$", re.MULTILINE)
 _LICENSE_RE = re.compile(r"^License:\s*(.+?)\s*$", re.MULTILINE)

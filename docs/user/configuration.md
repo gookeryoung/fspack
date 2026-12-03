@@ -42,8 +42,8 @@ slim-exclude = [
 
 ### 依赖 `rich` 的应用：`pygments` 往往可以剥离
 
-`rich` 硬依赖 `pygments`，但 `rich` 只在 **语法高亮**（`rich.syntax`）与
-**富 traceback**（`rich.traceback`）时才导入它；`rich.markdown` 还会带入
+`rich` 硬依赖 `pygments`，但 `rich` 只在 **语法高亮** （`rich.syntax`）与
+**富 traceback** （`rich.traceback`）时才导入它；`rich.markdown` 还会带入
 `markdown-it-py` 与 `mdurl`。若应用只用 `Console`/`Table`/`Panel`/`Progress`
 等基础组件，这几个包就是纯体积开销。
 
@@ -76,7 +76,7 @@ slim-exclude = [
 
 - 构建产物与缓存：`dist`/`build`/`__pycache__`/`*.egg-info` 等
 - 虚拟环境与工具缓存：`.venv`/`.tox`/`.pytest_cache`/`.ruff_cache`/`.uv-cache` 等
-- **隐藏目录**：所有 `.` 开头的**目录**（如 `.pnpm-store`/`.pnpm`/`.cnb`/`.codeup`/`.claude`/`.cache`），
+- **隐藏目录**：所有 `.` 开头的**目录** （如 `.pnpm-store`/`.pnpm`/`.cnb`/`.codeup`/`.claude`/`.cache`），
   dotfile（如 `.prettierrc.json`）不受此规则影响
 - 版本控制、IDE 配置、凭证（`.env`）、CI/CD、测试目录、文档（`*.md`/`docs`）
 - 项目元数据：`pyproject.toml`/`uv.lock`/`setup.py` 等
@@ -166,9 +166,9 @@ fsp p          # 逐版本打包：各版本 release/ 下产出对应发行包
 
 行为约定：
 
-- **不配置**（或空列表）：单版本构建，产物仍在 `dist/` 根，行为与旧版完全一致。
+- **不配置** （或空列表）：单版本构建，产物仍在 `dist/` 根，行为与旧版完全一致。
 - **只配置 1 个版本**：等价于 `--py-version <版本>`，仍输出到 `dist/` 根。
-- **配置 ≥2 个版本**：每个版本构建到 `dist/py<完整版本>/`（含 `runtime`/`src`/
+- **配置 ≥2 个版本**：每个版本构建到 `dist/py<完整版本>/` （含 `runtime`/`src`/
   `site-packages`/入口 exe），发行包落在各自 `dist/py<版本>/release/`，文件名已含
   `py<版本>` 段，各版本互不覆盖。
 - **CLI 优先**：`--py-version` 显式指定时忽略 `python-versions`，只构建该版本一次。

@@ -59,7 +59,7 @@ pre-push: go typecheck-ci ## F2 提交前门禁
 check: lint typecheck typecheck-ci cov ## 运行全套门禁 (lint + typecheck + typecheck-ci + cov)
 
 doc: ## 构建 Sphinx 文档
-	uv run sphinx-build -b html docs docs/_build/html
+	uv run sphinx-build -b html docs docs/_build/html -W --keep-going
 
 BUMP_PART := $(filter-out bump,$(MAKECMDGOALS))
 

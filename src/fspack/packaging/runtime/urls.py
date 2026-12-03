@@ -32,7 +32,7 @@ def embed_dirname(version: str) -> str:
     """返回形如 ``python311`` / ``python313t`` 的版本前缀.
 
     支持自由线程版本（PEP 703/779）：``version`` 末尾 ``t`` 后缀时返回
-    ``python313t``（对应 ``python313t.dll`` 文件名，与标准版 ``python313.dll``
+    ``python313t`` （对应 ``python313t.dll`` 文件名，与标准版 ``python313.dll``
     不互通）。剥离 ``t`` 后再 split 取 major.minor，避免 ``int("13t")`` 失败。
     """
     base, is_t = _split_t_suffix(version)
@@ -55,7 +55,7 @@ def embed_zip_name(version: str) -> str:
 
 
 # macOS 架构名到上游三元组的归一化。上游 astral-sh 资产用 ``aarch64`` 而非
-# Apple 自家的 ``arm64``（后者仅用于 wheel tag / ``platform.machine()`` 返回值）。
+# Apple 自家的 ``arm64`` （后者仅用于 wheel tag / ``platform.machine()`` 返回值）。
 _MACOS_TRIPLE_ARCHS = {"arm64": "aarch64", "aarch64": "aarch64", "x86_64": "x86_64"}
 
 

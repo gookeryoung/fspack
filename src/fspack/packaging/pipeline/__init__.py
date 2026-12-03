@@ -7,7 +7,7 @@
   ``resolve_project_info`` 主编排（顶部轻量化：console/progress/profile 均
   为函数内延迟导入）；拦截编排内部调用的 monkeypatch 请 patch
   ``fspack.packaging.pipeline.executor.<fn>``
-- :mod:`fspack.packaging.pipeline.stages`（re-export 门面）：阶段函数实现，
+- :mod:`fspack.packaging.pipeline.stages` （re-export 门面）：阶段函数实现，
   继续拆分为 :mod:`context` / :mod:`runtime_stage` / :mod:`deps_stage` /
   :mod:`compile_stage` 四个聚焦模块
 - :mod:`fspack.packaging.pipeline.dist_helpers`：dist 半成品检测、失败诊断

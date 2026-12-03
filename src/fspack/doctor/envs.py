@@ -5,7 +5,7 @@
 与 :func:`_format_size` 工具函数，供 :mod:`fspack.doctor.templates`/
 :mod:`fspack.doctor.bench` 复用（递归目录大小与人类可读字节数格式化）。
 
-缓存健康扫描/清理引擎已拆分至 :mod:`fspack.doctor.cache_health`（多 cache
+缓存健康扫描/清理引擎已拆分至 :mod:`fspack.doctor.cache_health` （多 cache
 类型扫描器与分发器）、归档完整性检测原语拆分至 :mod:`fspack.doctor.integrity`；
 :func:`_check_cache_integrity` 作为诊断项仍留在本模块，底层委托
 :func:`fspack.doctor.cache_health._scan_cache_health`。

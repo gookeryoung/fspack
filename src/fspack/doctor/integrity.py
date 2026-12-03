@@ -62,7 +62,7 @@ def _is_zip_intact(path: Path, *, full: bool = False) -> bool | None:
 
     ``zipfile.BadZipFile``/``KeyError``/CRC 校验失败视为损坏返回 ``False``。
 
-    ``OSError``（杀软占用/文件锁/权限）无法判定完整性，返回 ``None``：
+    ``OSError`` （杀软占用/文件锁/权限）无法判定完整性，返回 ``None``：
     调用方不应据此删除文件（与缓存扫描既有 "OSError 不计损坏"策略一致）。
 
     :param path: zip 文件路径
@@ -84,8 +84,8 @@ def _is_zip_intact(path: Path, *, full: bool = False) -> bool | None:
 def _is_tar_intact(path: Path) -> bool | None:
     """检查 tar.gz 文件完整性：``tarfile.open`` 能否正常打开并读取成员表.
 
-    ``tarfile.TarError``/``EOFError``/``gzip.BadGzipFile``（内容损坏，注意其
-    为 ``OSError`` 子类需先匹配）视为损坏返回 ``False``；``OSError``（杀软
+    ``tarfile.TarError``/``EOFError``/``gzip.BadGzipFile`` （内容损坏，注意其
+    为 ``OSError`` 子类需先匹配）视为损坏返回 ``False``；``OSError`` （杀软
     占用/文件锁/权限）无法判定返回 ``None``，调用方不应据此删除文件。
 
     :return: True 完整 / False 损坏 / None IO 异常无法判定
@@ -104,10 +104,10 @@ def _is_tar_intact(path: Path) -> bool | None:
 def _is_pe_file(path: Path) -> bool | None:
     """检查文件是否为合法 PE（Windows 可执行）：MZ 头 + 非空.
 
-    loader exe 缓存为 mingw/gcc 编译产物，文件头应为 ``MZ``（DOS header magic）。
+    loader exe 缓存为 mingw/gcc 编译产物，文件头应为 ``MZ`` （DOS header magic）。
     0 字节文件或缺少 MZ 头视为损坏（如磁盘写满导致截断、缓存写入被中断）。
 
-    ``OSError``（杀软占用/文件锁/权限）无法判定，返回 ``None``，调用方
+    ``OSError`` （杀软占用/文件锁/权限）无法判定，返回 ``None``，调用方
     不应据此删除文件。
 
     :return: True 合法 PE / False 损坏 / None IO 异常无法判定

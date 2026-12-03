@@ -6,7 +6,7 @@ ad-hoc 签名。单格式编排（build_pkg_release / build_dmg_release）。
 
 依赖 :mod:`fspack.packaging.installer.base` 提供 ``Installer`` 基类与
 ``_run_stage``/``_run_tool``；:mod:`fspack.packaging.installer.dist_prep` 提供
-``_prepare_dist``/``_check_exe``/``_release_base``/``_DIST_IGNORE``（打包排除模式）。
+``_prepare_dist``/``_check_exe``/``_release_base``/``_DIST_IGNORE`` （打包排除模式）。
 
 工具链（均为 macOS 系统自带，无需额外安装）：
 
@@ -17,7 +17,7 @@ ad-hoc 签名。单格式编排（build_pkg_release / build_dmg_release）。
 数据布局：
 
 - ``.pkg``：``pkgbuild --root <staging>``，staging 内为 dist 内容（exe + runtime），
-  安装到 ``/Applications/<name>/``（通过 ``--install-location`` 控制）
+  安装到 ``/Applications/<name>/`` （通过 ``--install-location`` 控制）
 - ``.dmg``：staging 内为 dist 内容 + ``/Applications`` 软链接（拖拽安装），
   ``hdiutil create -srcfolder <staging> -format UDZO`` 压缩镜像
 """
@@ -109,7 +109,7 @@ class MacInstaller(Installer):
     @classmethod
     @override
     def exe_filename(cls, info: ProjectInfo) -> str:
-        """返回 ``<entry>``（无后缀，多入口项目取默认入口名，与 Linux 一致）。"""
+        """返回 ``<entry>`` （无后缀，多入口项目取默认入口名，与 Linux 一致）。"""
         return info.default_entry.name
 
     @classmethod

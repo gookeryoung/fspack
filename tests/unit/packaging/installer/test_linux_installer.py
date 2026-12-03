@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import subprocess
 import tarfile
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -14,40 +15,15 @@ from fspack.config import AppType, BuildOptions, ProjectInfo, get_mirror
 from fspack.core.exceptions import InstallerError
 from fspack.packaging.installer import ReleaseRequest, SignOptions, build_deb, build_linux_installer, build_tarball
 from fspack.packaging.installer.linux import build_deb_release, sign_deb_file
+from tests._projects import make_dist, make_info
 from tests._stubs import CompletedStub
 
-
-def _make_info(tmp_path: Path, name: str = "app") -> ProjectInfo:
-    return ProjectInfo(
-        name=name,
-        version="1.0",
-        src_dir=tmp_path,
-        entry_module=name,
-        entry_file=tmp_path / f"{name}.py",
-        app_type=AppType.CLI,
-        dependencies=(),
-        py_version="3.11.10",
-    )
-
-
-def _make_dist(tmp_path: Path, name: str = "app") -> Path:
-    """构造最小 dist 目录（含 exe + src/<name>.py + release/ 残留）."""
-    dist = tmp_path / "dist"
-    dist.mkdir()
-    (dist / name).write_bytes(b"#!/bin/sh\nexit 0\n")
-    (dist / name).chmod(0o755)
-    src = dist / "src"
-    src.mkdir()
-    (src / f"{name}.py").write_text("def main():\n    pass\n")
-    release = dist / "release"
-    release.mkdir()
-    (release / "stale.deb").write_bytes(b"stale")
-    return dist
+_make_info = partial(make_info, py_version="3.11.10")
 
 
 def test_build_tarball_creates_archive(tmp_path: Path) -> None:
     """build_tarball 打包 dist 为 tar.gz，排除 release/ 目录."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = dist / "release"
 
@@ -68,7 +44,7 @@ def test_build_tarball_creates_archive(tmp_path: Path) -> None:
 
 def test_build_tarball_cleans_existing_staging(tmp_path: Path) -> None:
     """build_tarball 重复打包时清理旧 staging."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = dist / "release"
     stale_staging = release / "app-1.0-py3.11.10-linux-x86_64-slim"
@@ -85,7 +61,7 @@ def test_build_tarball_cleans_existing_staging(tmp_path: Path) -> None:
 
 def test_build_deb_creates_deb(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """build_deb 构造 .deb，校验 control/wrapper/exe 内容与 dpkg-deb 调用，清理旧 staging."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = tmp_path / "release"
     stale_staging = release / "app_1.0-py3.11.10-slim_amd64"
@@ -135,7 +111,7 @@ def test_build_deb_creates_deb(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 
 def test_build_deb_dpkg_deb_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """dpkg-deb 缺失抛 InstallerError."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = tmp_path / "release"
 
@@ -149,7 +125,7 @@ def test_build_deb_dpkg_deb_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 def test_build_deb_dpkg_deb_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """dpkg-deb 失败抛 InstallerError."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = tmp_path / "release"
 

@@ -20,7 +20,7 @@
 - 仍然保留的日志里的绝对路径按显示宽度中间省略为单行（CJK 按 2 列计算，
   保留盘符与文件名），`-v` 展开完整路径；被截断的完整路径同时以 DEBUG 记录，
   因此 CI 不传 `-v` 时默认写出的日志文件里仍是完整路径；
-- 并行 `pip download`（含 uv 后端）与 loader 的 gcc/windres 输出被捕获后以
+- 并行 `pip download` （含 uv 后端）与 loader 的 gcc/windres 输出被捕获后以
   `[pip]` / `[loader]` 前缀转发到 DEBUG：默认不显示，`-v` 与 CI 默认写出的
   日志文件里完整可见。
 - 日志行前缀固定为 6 列级别标记（`DEBUG` / `INFO ` / `WARN ` / `ERROR`）加
@@ -79,7 +79,7 @@ fsp b [project] [--mirror <name>] [--py-version <ver>] [--target <platform>]
 |------|------|
 | `project` | 项目目录，默认当前目录 |
 | `--mirror` | 镜像源（aliyun/huawei/tsinghua），默认 aliyun |
-| `--py-version` | Python 版本，默认 3.11.9（Windows）/ 3.11.15（Linux/macOS）；Windows 支持 3.8–3.14，Linux/macOS 仅 3.10–3.14（3.8/3.9 无上游运行时资产）。显式指定时只构建该版本并忽略 `[tool.fspack] python-versions`；未指定时按该配置逐版本构建到 `dist/py<版本>/`（见配置文档「多版本打包」） |
+| `--py-version` | Python 版本，默认 3.11.9（Windows）/ 3.11.15（Linux/macOS）；Windows 支持 3.8–3.14，Linux/macOS 仅 3.10–3.14（3.8/3.9 无上游运行时资产）。显式指定时只构建该版本并忽略 `[tool.fspack] python-versions`；未指定时按该配置逐版本构建到 `dist/py<版本>/` （见配置文档「多版本打包」） |
 | `--target` | 目标平台（windows/linux/macos），默认当前平台；macOS 目标仅支持 macOS 构建机 |
 | `--keep-module` | 显式保留子模块（如 `PySide2.QtGui`），可重复 |
 | `--icon` | exe 图标（.ico/.png/.jpg），覆盖配置与自动搜索 |
@@ -88,20 +88,20 @@ fsp b [project] [--mirror <name>] [--py-version <ver>] [--target <platform>]
 | `--slim-stdlib <default\|aggressive>` | Windows embed 标准库 zip 重写档位：`default` 保守（仅删纯文档数据）/ `aggressive` 激进（再删 xml/email/http/unittest/asyncio 等，剥离后 import 即失败）；覆盖 `[tool.fspack] slim-stdlib` |
 | `--splash` | 启用 Windows splash 启动画面（默认关闭）：loader 启动期显示应用名，GUI 首窗口出现/WEB server 启动/30s 超时自动关闭 |
 | `--no-pyc` | 关闭字节码预编译 |
-| `--pyc-strip` | 剥离 `.py` 仅留 `.pyc`（减小体积） |
+| `--pyc-strip` | 剥离 `.py` 仅留 `.pyc` （减小体积） |
 | `--pyc-optimize` | 字节码优化级别：0/1/2（默认 2，体积减 5-15%） |
 | `--no-site` | 禁用 site.py（节省 ~20-30ms 启动） |
 | `--nuitka` | 启用 Nuitka 本机编译（提速 30-50%） |
-| `--compiler <auto\|msvc\|mingw>` | Windows Nuitka 编译器选择：`auto`（默认，MSVC > winlibs > zig）/ `msvc`（缺失 MSVC 时 fail-fast）/ `mingw`（强制 winlibs gcc）；仅 Windows + `--nuitka` 生效，覆盖配置 `compiler` |
+| `--compiler <auto\|msvc\|mingw>` | Windows Nuitka 编译器选择：`auto` （默认，MSVC > winlibs > zig）/ `msvc` （缺失 MSVC 时 fail-fast）/ `mingw` （强制 winlibs gcc）；仅 Windows + `--nuitka` 生效，覆盖配置 `compiler` |
 | `--extra` | 启用 `[project.optional-dependencies]` 分组（可重复，覆盖 `[tool.fspack] extras`） |
 | `-R`/`--recursive` | 递归扫描子项目依次构建 |
 | `--dry-run` | 仅预览打包计划，不执行实际构建（不下载/不编译/不复制） |
-| `--require-hashes` | 强制依赖哈希校验：用 `uv pip compile --generate-hashes` 生成哈希后下载；uv 不可用时**直接报错**（不再静默降级），离线场景改用 `--lock`/`--frozen` |
-| `--lock` | 构建成功后写出项目根目录 `requirements.lock`（`name==version --hash=sha256:...`，按名称排序、无时间戳；同输入跨日结果一致），供提交与 CI 复用 |
+| `--require-hashes` | 强制依赖哈希校验：用 `uv pip compile --generate-hashes` 生成哈希后下载；uv 不可用时**直接报错** （不再静默降级），离线场景改用 `--lock`/`--frozen` |
+| `--lock` | 构建成功后写出项目根目录 `requirements.lock` （`name==version --hash=sha256:...`，按名称排序、无时间戳；同输入跨日结果一致），供提交与 CI 复用 |
 | `--frozen` | 按 `requirements.lock` 校验本次下载结果：依赖集合必须完全一致，每个 wheel 的 sha256 必须命中锁文件；锁缺失/依赖缺失/哈希不符时构建失败（此时不复用 site-packages，保证每次都校验） |
 | `--no-size-report` | 关闭构建结束后的体积报告 |
 | `--log-file` | 将构建日志写入文件（UTF-8 追加，含时间戳/级别/异常栈） |
-| `--log-format` | 日志文件格式：`text`（默认）/`json`（结构化，便于采集） |
+| `--log-format` | 日志文件格式：`text` （默认）/`json` （结构化，便于采集） |
 | `--profile` | 启用耗时分析报告（wall/CPU/内存峰值 + 各阶段占比） |
 | `--lazy-import <modules>` | 延迟导入的顶层模块名（逗号分隔，如 `--lazy-import numpy,pandas`）：首个属性访问时才执行 `__init__.py`；C 扩展无法延迟；覆盖配置 `lazy_imports` |
 | `--open-browser` | WEB 应用启动后自动打开浏览器（WEB 类型默认启用；非 WEB 类型显式指定也可启用，与配置 `open_browser` 任一启用即生效） |
@@ -115,7 +115,7 @@ fsp b --lock            # 联网构建一次，生成并提交 requirements.lock
 fsp b --frozen          # CI/离线构建：按锁文件双向校验依赖集合与 wheel sha256
 ```
 
-锁文件是 pip requirements 兼容子集，可直接用于 `pip install -r requirements.lock --require-hashes`。小步实现说明：`--frozen` 不做“提前钉版本”的解析约束（不替换项目声明的依赖），而是对下载结果做强校验——依赖漂移会让构建显式失败，避免静默产出不同产物。若需完全离线复用，可把已下载 wheel 目录传给 `--find-links`（见配置文档）配合 `--frozen`。
+锁文件是 pip requirements 兼容子集，可直接用于 `pip install -r requirements.lock --require-hashes`。小步实现说明：`--frozen` 不做“提前钉版本”的解析约束（不替换项目声明的依赖），而是对下载结果做强校验——依赖漂移会让构建显式失败，避免静默产出不同产物。若需完全离线复用，可把已下载 wheel 目录传给 `--find-links` （见配置文档）配合 `--frozen`。
 
 构建完成后默认输出体积报告：runtime/src/site-packages/其他 四类占比 + site-packages Top 10 包体积排序，帮助定位体积热点。`--no-size-report` 可关闭。
 
@@ -189,7 +189,7 @@ fsp init [project_name] [--template <id>] [--list] [--description <desc>] [--dir
 
 18 个模板按分类：CLI(4) / GUI(4) / 游戏(1) / 科学(3) / Web(3) / 配置(3)。详见 `fsp init --list`。
 
-生成项目的 `requires-python` 默认 `>=3.8`（与 fspack 运行时及 CI 支持矩阵 3.8–3.14 一致）；`pyside2` 因 PySide2 无 3.10+ wheel 例外保留 `>=3.8,<3.10`。`fsp init` 不改写已有项目的 `pyproject.toml`。
+生成项目的 `requires-python` 默认 `>=3.8` （与 fspack 运行时及 CI 支持矩阵 3.8–3.14 一致）；`pyside2` 因 PySide2 无 3.10+ wheel 例外保留 `>=3.8,<3.10`。`fsp init` 不改写已有项目的 `pyproject.toml`。
 
 ## fsp manifest
 
@@ -200,8 +200,8 @@ fsp manifest diff <old.json> <new.json> [--exit-code]
 
 | 子命令 | 说明 |
 |--------|------|
-| `generate`（别名 `g`） | 扫描项目 dist 目录生成 manifest JSON，默认写入 `dist/release/<name>-<version>-py<ver>-<platform>-manifest.json`；`--target` 指定目标平台，`-o/--output` 指定输出路径 |
-| `diff`（别名 `d`） | 对比两份 manifest JSON 的差异（新增/删除/修改 + 分类汇总）；`--exit-code` 有差异时以退出码 1 退出，便于 CI 门禁判断产物变更 |
+| `generate` （别名 `g`） | 扫描项目 dist 目录生成 manifest JSON，默认写入 `dist/release/<name>-<version>-py<ver>-<platform>-manifest.json`；`--target` 指定目标平台，`-o/--output` 指定输出路径 |
+| `diff` （别名 `d`） | 对比两份 manifest JSON 的差异（新增/删除/修改 + 分类汇总）；`--exit-code` 有差异时以退出码 1 退出，便于 CI 门禁判断产物变更 |
 
 ## fsp doctor
 
@@ -248,9 +248,9 @@ fsp cache clean  [--dry-run] [--stale] [--target <name>]  # 清理损坏与过�
 扫描 `~/.fspack/cache/` 下全部 7 个子目录（wheels/embed/standalone/nuitka/loaders/ccache/tkinter），
 识别三类问题：
 
-- **损坏文件**（zip/tar 结构非法、PE 头缺失、空文件）：扫描期自动删除
-- **过期文件**（版本不在 `KNOWN_*_VERSIONS` 中的旧 zip/tar/子目录）：需 `--stale` 显式清理
-- **孤儿文件**（wheels 专用：未被 deps 引用的 wheel / 引用缺失 wheel 的 deps）
+- **损坏文件** （zip/tar 结构非法、PE 头缺失、空文件）：扫描期自动删除
+- **过期文件** （版本不在 `KNOWN_*_VERSIONS` 中的旧 zip/tar/子目录）：需 `--stale` 显式清理
+- **孤儿文件** （wheels 专用：未被 deps 引用的 wheel / 引用缺失 wheel 的 deps）
 
 | 选项 | 说明 |
 |------|------|

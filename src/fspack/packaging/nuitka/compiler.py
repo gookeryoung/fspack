@@ -7,11 +7,11 @@ compile/verify），所有方法为 staticmethod/classmethod，无实例状态�
 调用经 MRO 自动派发到对应 mixin，对外暴露统一的 :class:`NuitkaCompiler` API。
 
 参考 RimSort 的 Nuitka 打包方案，用 ``python -m nuitka --mode=module`` 将每个 ``.py``
-编译为对应平台的 ``.pyd``（Windows）/ ``.so``（Linux）。运行时 ``.pyd`` 优先级
+编译为对应平台的 ``.pyd`` （Windows）/ ``.so`` （Linux）。运行时 ``.pyd`` 优先级
 高于 ``.pyc``，Python 自动加载本机代码版本，执行速度提升 30-50%。
 
 与 RimSort 区别：fspack 仅编译用户源码（``dist/src/``），第三方依赖保持 wheel
-解压 + ``.pyc``（构建速度优先）。RimSort 用 Nuitka ``--follow-imports`` 全量编译，
+解压 + ``.pyc`` （构建速度优先）。RimSort 用 Nuitka ``--follow-imports`` 全量编译，
 构建耗时几十分钟；fspack 用户源码通常较小，编译时间可控。
 
 公共 API：
@@ -21,7 +21,7 @@ compile/verify），所有方法为 staticmethod/classmethod，无实例状态�
 - :meth:`NuitkaCompiler.compile_with_stamp`：整合 ensure_env + stamp 缓存 + compile_src 的入口
 
 stamp 缓存（:meth:`NuitkaCompiler.compile_with_stamp`）：重复构建时若
-``dist/.nuitka_compile_stamp``（含 ``nuitka_version|py_version|src_fingerprint|entry_rels``）
+``dist/.nuitka_compile_stamp`` （含 ``nuitka_version|py_version|src_fingerprint|entry_rels``）
 匹配则跳过整个 Nuitka 阶段（含 ensure_env 与 compile_src），避免重复 subprocess
 启动开销与编译耗时。入口文件（``entry_rels``）不编译不删除，保留 ``.py`` 供
 入口包装器 ``runpy.run_path()`` 调用。
@@ -67,7 +67,7 @@ class NuitkaCompiler(
     真实实现。
 
     nuitka 装到本地缓存 ``~/.fspack/cache/nuitka/<py_version>/site-packages/``，
-    不污染 ``dist/runtime`` 发行产物。编译时用 **standalone python**（非 embed runtime）
+    不污染 ``dist/runtime`` 发行产物。编译时用 **standalone python** （非 embed runtime）
     运行 nuitka，避免 embed python 不完整导致 reExecute 进程衍生。
 
     Windows 编译 Python 来源：python-build-standalone Windows 版（完整 CPython 发行版，

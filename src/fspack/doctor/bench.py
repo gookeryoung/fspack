@@ -53,7 +53,7 @@ def _machine_id() -> str:
 
     用 ``platform.node()`` 的 MD5 前缀作为确定性编码，同一机器每次运行
     返回相同值，便于历史对比时确认同一机器。``platform.node()`` 为空时
-    回退到 ``uuid.getnode()``（MAC 地址哈希化），避免空值导致碰撞。
+    回退到 ``uuid.getnode()`` （MAC 地址哈希化），避免空值导致碰撞。
     """
     raw = platform.node() or str(uuid.getnode())
     # 3.8 的 hashlib.md5 无 usedforsecurity 参数，3.9+ 显式声明非安全用途以通过 FIPS 审计
@@ -65,8 +65,8 @@ def _machine_id() -> str:
 def _collect_machine_info() -> dict[str, Any]:
     """收集机器性能配置信息（匿名化），便于分析性能基线.
 
-    :return: 含 ``node_id``（匿名编码）、``system``、``python_version``、
-        ``cpu``（brand/count/arch/bits）的字典，不含个人隐私信息。
+    :return: 含 ``node_id`` （匿名编码）、``system``、``python_version``、
+        ``cpu`` （brand/count/arch/bits）的字典，不含个人隐私信息。
     """
     return {
         "node_id": _machine_id(),
@@ -127,9 +127,9 @@ def _save_and_compare_bench(results: list[TemplateBuildResult], wall_time: float
     """落盘聚合基准剖析日志并按需渲染历史对比（``-P``/``-PO``/``-PC``）.
 
     与构建侧 ``_save_and_compare_profile``、运行侧 ``_save_and_compare_run_profile``
-    对称：落盘默认目录 ``<当前目录>/.benchmarks/``（前缀 ``fsp-d-`` 与构建
+    对称：落盘默认目录 ``<当前目录>/.benchmarks/`` （前缀 ``fsp-d-`` 与构建
     ``fsp-b-``、启动剖析 ``fsp-r-`` 区分）；对比逻辑复用
-    :func:`fspack.packaging.profile_log.compare_with_baseline`（日志类别
+    :func:`fspack.packaging.profile_log.compare_with_baseline` （日志类别
     :data:`DOCTOR_LOG_KIND`：前缀过滤 + 50ms 阶段显著阈值 + 中文文案标签）。
 
     :param results: 本次基准全部模板构建结果

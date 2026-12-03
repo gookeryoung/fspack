@@ -159,7 +159,7 @@ def build(  # noqa: PLR0913
 
     icon 优先级：``options.icon`` > 项目 ``[tool.fspack] icon`` > 自动搜索
     ``favicon.*`` > 默认 ``assets/icons/app.ico``。非 ``.ico`` 格式（如
-    ``.png``/``.jpg``）通过 Pillow 转换为 ``.ico``（需安装 ``fspack[image]``），
+    ``.png``/``.jpg``）通过 Pillow 转换为 ``.ico`` （需安装 ``fspack[image]``），
     转换失败回退到默认 icon。仅 Windows 目标生效，Linux 忽略（ELF 无图标资源概念）。
 
     ``options.nuitka=True`` 时启用 Nuitka 编译模式：用 ``python -m nuitka --mode=module``
@@ -177,12 +177,12 @@ def build(  # noqa: PLR0913
 
     平台守卫：macOS/Linux 目标仅支持同平台构建机（clang 无法可靠交叉产出
     Mach-O；macOS 的 gcc 为 clang 垫片、Windows 的 gcc 为 mingw，无法产出
-    ELF），非同平台构建机请求时抛 :class:`ProjectError`（``dry_run`` 预览
+    ELF），非同平台构建机请求时抛 :class:`ProjectError` （``dry_run`` 预览
     放行）；Windows 目标支持任意构建机交叉构建（mingw）。
 
     ``log_file`` 指定时将构建日志写入文件（含时间戳、级别、logger 名、消息、
-    异常栈），便于 CI 上传与问题排查。``log_format`` 控制 格式：``TEXT``（默认，
-    人类可读）或 ``JSON``（结构化，便于 ELK/Loki 采集）。日志文件在构建开始时
+    异常栈），便于 CI 上传与问题排查。``log_format`` 控制 格式：``TEXT`` （默认，
+    人类可读）或 ``JSON`` （结构化，便于 ELK/Loki 采集）。日志文件在构建开始时
     创建、结束时自动关闭，即使构建异常也会正确清理（``try/finally``）。
 
     ``profile=True`` 时启用耗时分析：用 ``tracemalloc`` 采集内存峰值，
@@ -340,7 +340,7 @@ def _normalize_exclusive_options(opts: BuildOptions, py_version: str, target: Pl
     （非 Windows / 非 Nuitka / mingw）不校验，由 Nuitka 阶段自行处理。
 
     Returns:
-        归一化后的 ``BuildOptions``（无冲突时原样返回）
+        归一化后的 ``BuildOptions`` （无冲突时原样返回）
     """
     result = opts
     if opts.nuitka and not opts.no_win7_dll and target is Platform.WINDOWS:

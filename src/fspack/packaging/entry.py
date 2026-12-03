@@ -21,7 +21,7 @@ fspack 在 dist 根目录为每个入口生成 ``_entry_<name>.py`` 包装器，
 6. **延迟导入钩子**：``--lazy-import numpy,pandas`` 指定的模块由
    :class:`_LazyImportFinder` 拦截，用 :class:`importlib.util.LazyLoader` 包装，
    首次属性访问时才执行 ``__init__.py``，降低启动时间。
-7. **启动耗时打点**：``FSPACK_TIMING=1``（由 ``fsp r --profile`` 注入）时输出
+7. **启动耗时打点**：``FSPACK_TIMING=1`` （由 ``fsp r --profile`` 注入）时输出
    各阶段累计时刻到 stderr，供 runner 侧汇总剖析；未启用时零开销。
 8. **GUI 事件循环自终止**：``FSPACK_TIMING=1`` 时经 ``builtins.__import__``
    拦截 Qt 系（PySide2/6、PyQt5/6）与 tkinter 的首次导入，patch
@@ -33,7 +33,7 @@ src-layout 项目（包在 ``src/<pkg>/`` 下，``src/`` 是容器而非包）�
 加入 ``dist/src/src`` 使 ``<pkg>`` 可 import。
 
 顶层模式下 wrapper 将 ``dist/src`` 加入 ``sys.path`` 使顶层绝对导入可用。
-``runpy.run_path`` 对文件路径不自动把脚本目录加入 ``sys.path``（与
+``runpy.run_path`` 对文件路径不自动把脚本目录加入 ``sys.path`` （与
 ``python script.py`` 不同），需显式注入，否则 ``import module_c`` 等本地
 绝对导入报 ``ModuleNotFoundError``。
 """
@@ -81,7 +81,7 @@ if _FSPACK_TIMING and _LOADER_QPC_MS:
 
 
 def _fspack_tick(label):
-    """输出累计时刻打点行 ``[fspack timing] <label> @<ms>ms``（未启用时无操作）."""
+    """输出累计时刻打点行 ``[fspack timing] <label> @<ms>ms`` （未启用时无操作）."""
     if _FSPACK_TIMING:
         sys.stderr.write("[fspack timing] %s @%.1fms\\n" % (label, (time.perf_counter() - _T0) * 1000.0))
         sys.stderr.flush()
@@ -504,14 +504,14 @@ class EntryWrapper:
 
           * ``src_dir`` 有 ``__init__.py``：返回 ``("src.<pkg>.<stem>", ".")``
           * ``src_dir`` 无 ``__init__.py``，无容器前缀：返回
-            ``("<pkg>.<stem>", "src")``（包在 ``dist/src/<pkg>/``）
+            ``("<pkg>.<stem>", "src")`` （包在 ``dist/src/<pkg>/``）
           * ``src_dir`` 无 ``__init__.py``，有容器前缀（src-layout，如
             ``src/`` 无 ``__init__.py`` 但其下 ``<pkg>/`` 有）：返回
-            ``("<pkg>.<stem>", "src/<containers>")``（包在
+            ``("<pkg>.<stem>", "src/<containers>")`` （包在
             ``dist/src/<containers>/<pkg>/``）
 
         - 入口在 ``src_dir`` 子目录且首个包之后某级目录无 ``__init__.py``：
-          返回 ``None``（退化为顶层，用 ``run_path``）。
+          返回 ``None`` （退化为顶层，用 ``run_path``）。
         """
         try:
             rel = entry_file.relative_to(src_dir)
@@ -577,23 +577,30 @@ class EntryWrapper:
         """生成入口包装器源码。
 
         entry_name: 入口名（用于文档注释，便于区分多入口项目的不同 wrapper）。
+
         module_dotted: :meth:`dotted_module_name` 返回的 dotted 模块名；``None``
             表示顶层模式，wrapper 用 :func:`runpy.run_path`。
+
         entry_rel: 入口相对 ``src_dir`` 的 POSIX 路径（如 ``"game.py"``），
             顶层模式用其定位脚本。
+
         pkg_root_rel: 包根相对 dist 的 POSIX 路径（如 ``"."``、``"src"``、
             ``"src/src"``），包模式时 wrapper 将其加入 ``sys.path`` 使首层包
             可 import。顶层模式不使用此参数。
+
         has_tkinter: 是否注入 ``TCL_LIBRARY``/``TK_LIBRARY`` 环境变量设置。
             embed python 缺失 tkinter，打包补充后需在 wrapper 中显式指定
             Tcl/Tk 脚本路径，否则 ``_tkinter.pyd`` 找不到 ``tcl8.6/``。
+
         lazy_imports: 延迟导入的顶层模块名元组（如 ``("numpy", "pandas")``），
             wrapper 注入 :class:`_LazyImportFinder` meta path finder，首次 import
             时不执行模块 ``__init__.py``，首次属性访问时才真正加载。空元组时
             不注入 finder。典型收益：numpy 启动省 ~80ms，pandas 省 ~150ms。
+
         web_static_dirs: 前端构建产物目录（相对项目目录的 POSIX 路径元组），
             wrapper 解析为 dist 内绝对路径并注入静态文件 serve。仅 WEB 类型
             或显式启用 ``open_browser`` 时生效。空元组时不注入。
+
         open_browser: 是否在服务器启动后自动打开浏览器。``True`` 且
             ``web_static_dirs`` 非空时注入 Flask/FastAPI monkey-patch。
         """

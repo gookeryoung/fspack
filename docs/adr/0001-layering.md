@@ -2,7 +2,7 @@
 
 - 状态：已接受（2026-11-12，M4 落地）
 - 相关提交：M4「层间解耦」（config→analyzer 反向依赖，slim→packaging 反向依赖）
-- 相关守卫：`tests/unit/core/test_layout.py`（AST 扫描，CI 与本地 `make test` 均会跑）
+- 相关守卫：`tests/unit/core/test_layout.py` （AST 扫描，CI 与本地 `make test` 均会跑）
 
 ## 背景
 
@@ -13,7 +13,7 @@ fspack 的模块长期按"功能族"聚合成包（`packaging/`、`analyzer/`、
 1. `config` 为了让 `app_type` 推断能收集 AST 导入，直接依赖
    `fspack.analyzer`——而 `analyzer` 又依赖 `config` 读配置，形成跨层往返；
    更糟的是 `import fspack.config` 会连锁拉起整个分析器与 `rich`。
-2. `slim`（wheel 解包精简）为了打印进度条依赖 `fspack.packaging`，
+2. `slim` （wheel 解包精简）为了打印进度条依赖 `fspack.packaging`，
    而 `packaging` 下载 wheel 时又调用 `slim`，同样是环。
 3. `progress` 既放进度条/汇总表格，又放 `StageRecorder` 这样的纯数据结构。
    纯逻辑模块为了拿到 `StageRecord` 而引用 `progress`，等于被迫拖入 `rich`。
@@ -37,7 +37,7 @@ cli / builder / wizard / doctor
 
 - 下层不得 import 上层：`config` 不依赖 `analyzer`；`analyzer`、`slim` 不依赖
   `packaging`。
-- `packaging` 内部只有**编排入口**（pipeline 各 stage、installer 各平台实现、
+- `packaging` 内部只有**编排入口** （pipeline 各 stage、installer 各平台实现、
   `profile*`、`size_report`、`manifest` 打印、`net` 下载进度、`wheels.process`
   的 spinner）可以引用 `fspack.ui.console` / `fspack.ui.progress`；纯逻辑模块
   （解包、解析、运行时准备）不得引用，避免 `fspack --help` 连锁加载 `rich`。
@@ -54,7 +54,7 @@ cli / builder / wizard / doctor
 | `fspack/core/archive.py` | `validate_zip_member`：zip 条目越界校验 | `slim` → `runtime`/`packaging` 的调用 |
 | `fspack/core/metrics.py` | `StageRecord` / `StageRecorder`：阶段指标数据 | `progress` 里的数据结构部分 |
 
-`fspack/core/jsoncache.py`（JSON 缓存读取骨架）同样按叶子模块对待：只依赖标准库。
+`fspack/core/jsoncache.py` （JSON 缓存读取骨架）同样按叶子模块对待：只依赖标准库。
 
 > 注：ADR-0002 已把上述叶子模块与展示层分别迁入 `core/`、`ui/`；旧路径
 > 兼容垫片已于 0.7.0 删除。

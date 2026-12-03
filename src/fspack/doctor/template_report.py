@@ -179,10 +179,10 @@ def _format_run_status(result: TemplateBuildResult) -> tuple[str, str]:
 
     :param result: 模板构建结果
     :return: (运行状态字符串, 错误信息)。运行状态字符串含 rich 标记：
-        - 构建失败 → ``"-"``（不运行验证）
-        - ``run_result`` 为 ``None`` → ``"[dim]跳过[/]"``（未找到 exe）
-        - 成功且超时 → ``"[green]√ 超时[/]"``（GUI/Web 事件循环正常）
-        - 成功未超时 → ``"[green]√ 成功[/]"``（CLI 正常退出码 0）
+        - 构建失败 → ``"-"`` （不运行验证）
+        - ``run_result`` 为 ``None`` → ``"[dim]跳过[/]"`` （未找到 exe）
+        - 成功且超时 → ``"[green]√ 超时[/]"`` （GUI/Web 事件循环正常）
+        - 成功未超时 → ``"[green]√ 成功[/]"`` （CLI 正常退出码 0）
         - 失败 → ``"[red]× 失败[/]"``
     """
     if not result.success:

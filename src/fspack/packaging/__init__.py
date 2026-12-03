@@ -9,8 +9,8 @@
 **子包（按职责拆分，facade 在各包 ``__init__.py``）：**
 
 - :mod:`fspack.packaging.nuitka` —— :class:`NuitkaCompiler` 用户源码编译为本机
-  ``.pyd``/``.so``（可选，``--nuitka`` 启用，参考 RimSort 打包方案）；
-  子模块：``compiler``（facade 类）/ ``env`` / ``standalone`` / ``ccache`` /
+  ``.pyd``/``.so`` （可选，``--nuitka`` 启用，参考 RimSort 打包方案）；
+  子模块：``compiler`` （facade 类）/ ``env`` / ``standalone`` / ``ccache`` /
   ``compile`` / ``strip`` / ``verify`` / ``protocol``
 - :mod:`fspack.packaging.wheels` —— :func:`download_wheels` wheel 下载与依赖解析；
   子模块：``downloader`` / ``resolver`` / ``sdist`` / ``cache`` / ``markers``

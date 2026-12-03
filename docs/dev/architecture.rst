@@ -13,7 +13,7 @@
 1. **解析项目**：解析 ``pyproject.toml``，识别项目名、版本、入口模块、
    CLI/GUI 类型，解析 Python 版本（``--py-version`` > ``.python-version``
    > ``requires-python`` > 平台默认），合并 CLI 私有包源
-2. **构建前端**（可选）：识别 web 结构（``web-static-dirs`` 配置或
+2. **构建前端** （可选）：识别 web 结构（``web-static-dirs`` 配置或
    ``package.json`` 结构扫描），产物缺失时在复制源码前就地构建——否则打出的
    应用会在终端用户机器上尝试安装前端依赖（无 node 环境，必然失败）
 3. **下载运行时**：Windows 下载 embed python zip；Linux/macOS 下载
@@ -39,8 +39,8 @@
    ``pip download --no-index`` 预检的 1.5–2.7s；uv 不可用、含 sdist、direct
    URL 等无法确定的情形一律回退原 pip 预检）；本地不足时用 ``uv`` 解析精确
    版本与平台 wheel，再 ``pip download --no-deps`` 并行下载，失败包自动 sdist
-   回退构建，解包到 ``dist/runtime/Lib/site-packages/``（Windows）或
-   ``dist/runtime/python/lib/python3.X/site-packages/``（Linux/macOS）。
+   回退构建，解包到 ``dist/runtime/Lib/site-packages/`` （Windows）或
+   ``dist/runtime/python/lib/python3.X/site-packages/`` （Linux/macOS）。
    解包时按 AST 收集的子模块使用信息选择性保留（wheel 精简）：Qt 库按依赖闭包
    （如 ``QtWidgets`` → ``Gui``/``Core``）保留对应 ``.pyd``/``.dll``，剥离未用子模块、
    translations/include/metatypes 开发资源、``.exe`` 工具、``.pyi`` 类型 stub；
@@ -53,12 +53,12 @@
 8. **复制源码**：项目源码增量同步到 ``dist/src/``，排除 dist/build/.venv 等构建产物
    与测试/文档/凭证；已有产物时只删除源中已不存在的文件、覆盖新增与改动文件，
    保留 ``__pycache__`` 以复用 ``.pyc``
-9. **预编译字节码**（默认）：``compileall`` 预编译 src+site-packages 为 ``.pyc``
+9. **预编译字节码** （默认）：``compileall`` 预编译 src+site-packages 为 ``.pyc``
    加速首次启动；stamp 缓存命中跳过；``--pyc-optimize`` 控制 -O/-OO 级别；
    ``--pyc-strip`` 进一步剥离 ``.py`` 仅留 ``.pyc``
-10. **标准库 zip 化**（Linux/macOS 生效）：把 standalone 标准库打成 zip 缩减
+10. **标准库 zip 化** （Linux/macOS 生效）：把 standalone 标准库打成 zip 缩减
     文件数；Windows 目标该阶段为空操作
-11. **精简 runtime**（Linux/macOS 生效）：strip libpython 调试符号、删 python
+11. **精简 runtime** （Linux/macOS 生效）：strip libpython 调试符号、删 python
     二进制/include/share，非 tkinter 项目剥离 Tcl/Tk；``--no-slim-runtime`` 关闭
 12. **解析图标**：CLI ``--icon`` > ``[tool.fspack] icon`` > ``favicon.*`` > 默认
     ``resources/icons/app.ico``；非 ``.ico`` 经 Pillow 转换（同一源图按内容摘要
@@ -66,17 +66,17 @@
 13. **生成 C loader**：按平台模板生成 C 源码（烧入入口脚本相对路径），
     mingw（Windows）、gcc（Linux）或 clang（macOS）编译为可执行文件；编译产物
     按源码哈希缓存
-14. **Win7 loader 校验**（Windows）：loader exe 导入表若引入 Win8+ API 属
+14. **Win7 loader 校验** （Windows）：loader exe 导入表若引入 Win8+ API 属
     fspack 回归，违规阻断构建（硬门禁）
-15. **二进制依赖分析**（可选 ``--analyze-deps``）：解析 ``.dll``/``.so``/
+15. **二进制依赖分析** （可选 ``--analyze-deps``）：解析 ``.dll``/``.so``/
     ``.dylib`` 依赖树，剥离无引用文件
-16. **Win7 兼容扫描**（Windows，默认启用，``--no-win7-scan`` 关闭）：先对 dist
+16. **Win7 兼容扫描** （Windows，默认启用，``--no-win7-scan`` 关闭）：先对 dist
     下全部 PE 执行导入表原地改名（kernel32 Win8+ API → Win7 原生等价函数），
     再全量扫描复核、注入内置 Win7 shim（api-ms-win-core-path +
     bcryptprimitives.ProcessPrng），剩余违规写报告提示（软门禁，不阻断）
-17. **生成 SBOM**（默认启用，``--no-sbom`` 关闭）：扫描 ``*.dist-info`` 生成
+17. **生成 SBOM** （默认启用，``--no-sbom`` 关闭）：扫描 ``*.dist-info`` 生成
     SPDX 2.3 JSON 到 ``dist/release/``；失败降级告警
-18. **生成产物清单**（默认启用，``--no-manifest`` 关闭）：扫描 dist 文件记录
+18. **生成产物清单** （默认启用，``--no-manifest`` 关闭）：扫描 dist 文件记录
     大小/SHA256（按 (size, mtime) 备忘录复用哈希），生成 JSON 供
     ``fsp manifest diff`` 对比版本差异
 
@@ -128,7 +128,7 @@ dist 布局
 
 入口声明来源与优先级：
 
-1. ``[project.scripts]``（PEP 621 标准）：``name = "module:function"``，
+1. ``[project.scripts]`` （PEP 621 标准）：``name = "module:function"``，
    fspack 自动识别 flat/src layout 将 dotted module 解析为脚本文件路径。
 2. 无任何入口声明时按文件名兜底扫描（``detect_entry``）。
 
@@ -165,7 +165,7 @@ fspack 支持通过环境变量或 CLI 标志启用的离线模式，适用于�
    * - 变量/标志
      - 作用
    * - ``FSPACK_OFFLINE``
-     - 设为 ``1``/``true``/``yes``/``on``（不区分大小写）启用离线模式
+     - 设为 ``1``/``true``/``yes``/``on`` （不区分大小写）启用离线模式
    * - ``fsp b -O`` / ``--offline``
      - 单次构建启用离线模式（分发时设 ``FSPACK_OFFLINE=1``，仅当前命令进程生效）
    * - ``FSPACK_CACHE_DIR``
@@ -262,7 +262,7 @@ manifest 哈希备忘录）不放在缓存根目录，而是写到 ``<dist>/buil
            )
 
 错误处理流程
-~~~~~~~~~~~
+~~~~~~~~~~~~
 
 各下载层的离线异常类型：
 
@@ -312,17 +312,17 @@ facade 例外见 :doc:`../adr/0001-layering` 与 :doc:`../adr/0002-project-layou
 
    * - 模块
      - 职责
-   * - ``cli/``（``main.py`` / ``parser.py`` / ``help.py`` / ``dispatch.py`` / ``recursive.py`` / ``commands/``）
+   * - ``cli/`` （``main.py`` / ``parser.py`` / ``help.py`` / ``dispatch.py`` / ``recursive.py`` / ``commands/``）
      - CLI 入口与命令分发（cargo 风格短命令 ``fsp b/c/r/p``）+ argparse 参数声明 + 各子命令实现 + 帮助/版本快速路径；延迟导入重模块使 ``--help`` 提速。``templates/init.py`` 提供 ``init`` 渲染入口
    * - ``builder.py``
      - 高层构建 facade，re-export ``pipeline.build``/``runtime``/``loader``/``sync`` 等
-   * - ``analyzer/``（子包：``analysis`` / ``ast_scan`` / ``fingerprint``）
+   * - ``analyzer/`` （子包：``analysis`` / ``ast_scan`` / ``fingerprint``）
      - AST 扫描源码 import，分类标准库/本地/第三方依赖；``analysis`` 负责编排与
        串行/并行调度（按采样预估的串行成本决定是否启用进程池），``ast_scan`` 负责
        单文件 AST 与 QML 解析，``fingerprint`` 负责源码指纹
-   * - ``runner/``（``__init__.py`` / ``profile.py``）
+   * - ``runner/`` （``__init__.py`` / ``profile.py``）
      - 运行已打包项目（原生可执行文件直跑；Linux 下 ``.exe`` 用 wine）与运行期 profile
-   * - ``ui/``（``console.py`` / ``progress.py`` / ``wizard.py``）
+   * - ``ui/`` （``console.py`` / ``progress.py`` / ``wizard.py``）
      - 终端展示层：rich 彩色输出与日志配置、``BuildTracker``/spinner、交互式向导
    * - ``core/``
      - 叶子原语层（仅依赖标准库与 ``core.exceptions``）：
@@ -330,7 +330,7 @@ facade 例外见 :doc:`../adr/0001-layering` 与 :doc:`../adr/0002-project-layou
        ``archive`` zip 安全校验、``jsoncache`` JSON 缓存骨架、``logutil`` 日志路径、
        ``fsutil``/``format`` 文件与格式化、``exceptions`` 异常层次、``_compat`` 版本兼容、
        ``resources`` 包内资源定位
-   * - ``templates/``（``engine.py`` / ``registry.py`` / ``init.py``）
+   * - ``templates/`` （``engine.py`` / ``registry.py`` / ``init.py``）
      - 模板注册表、``string.Template`` 渲染引擎与 ``fsp init`` 建项逻辑（``fsp init`` / ``fsp doctor`` 共用）
    * - ``resources/``
      - 包内数据：``icons/`` / ``loader/`` / ``runtime/`` / ``templates/{init,doctor}/``；
@@ -357,21 +357,21 @@ packaging/ 子包
 
    * - 子模块
      - 职责
-   * - ``pipeline/``（``__init__.py`` / ``executor.py`` / ``*_stage.py`` / ``stages.py`` / ``context.py``）
+   * - ``pipeline/`` （``__init__.py`` / ``executor.py`` / ``*_stage.py`` / ``stages.py`` / ``context.py``）
      - 构建流水线编排（``build()`` 入口，阶段调度）
-   * - ``runtime/``（``__init__.py`` / ``download.py`` / ``extract.py`` / ``urls.py`` / ``hashes.py`` / ``trim.py`` / ``stdlib_zip.py`` / ``pth.py``）
+   * - ``runtime/`` （``__init__.py`` / ``download.py`` / ``extract.py`` / ``urls.py`` / ``hashes.py`` / ``trim.py`` / ``stdlib_zip.py`` / ``pth.py``）
      - ``RuntimeDownloader``：embed python / python-build-standalone 下载解压 + sha256 清单校验 + 安全解压 + stdlib 精简/zip 化 + ``._pth`` 生成
-   * - ``loader/``（``__init__.py`` / ``source.py`` / ``compile.py`` / ``toolchain.py`` / ``cache_keys.py`` / ``resource.py``）
+   * - ``loader/`` （``__init__.py`` / ``source.py`` / ``compile.py`` / ``toolchain.py`` / ``cache_keys.py`` / ``resource.py``）
      - C loader facade：源码资源读取（``resources/loader/*.c``）+ 编译器基类/平台子类 + 工具链发现 + 缓存键 + icon/版本信息资源
-   * - ``installer/``（``__init__.py`` / ``base.py`` / ``facade.py`` / ``dist_prep.py`` / ``request.py`` / ``linux.py`` / ``macos.py`` / ``nsis.py`` / ``zip.py`` / ``sevenzip.py``）
+   * - ``installer/`` （``__init__.py`` / ``base.py`` / ``facade.py`` / ``dist_prep.py`` / ``request.py`` / ``linux.py`` / ``macos.py`` / ``nsis.py`` / ``zip.py`` / ``sevenzip.py``）
      - 安装包 facade：NSIS / .deb + tar.gz / .pkg + .dmg / 跨平台 zip 与 7z（``ReleaseRequest``/``SignOptions`` 参数收敛）
-   * - ``wheels/``（``__init__.py`` / ``downloader.py`` / ``pip_args.py`` / ``process.py`` / ``output.py`` / ``resolver.py`` / ``local_cache.py`` / ``uv_bridge.py`` / ``parallel.py`` / ``sdist.py`` / ``cache.py`` / ``markers.py``）
+   * - ``wheels/`` （``__init__.py`` / ``downloader.py`` / ``pip_args.py`` / ``process.py`` / ``output.py`` / ``resolver.py`` / ``local_cache.py`` / ``uv_bridge.py`` / ``parallel.py`` / ``sdist.py`` / ``cache.py`` / ``markers.py``）
      - wheel 下载 facade：入口编排（``downloader``）+ 参数构造（``pip_args``）+ 进程执行（``process``）+ 输出解析（``output``）+ pip/uv 调用 + 本地缓存 uv 离线解析（``local_cache``）+ sdist 回退 + 并行下载 + 依赖解析缓存 + python_version 标记预过滤
-   * - ``nuitka/``（``__init__.py`` / ``compiler.py`` / ``env.py`` / ``standalone.py`` / ``winlibs.py`` / ``indexes.py`` / ``ccache.py`` / ``compile.py`` / ``strip.py`` / ``verify.py`` / ``protocol.py`` / ``progress.py``）
+   * - ``nuitka/`` （``__init__.py`` / ``compiler.py`` / ``env.py`` / ``standalone.py`` / ``winlibs.py`` / ``indexes.py`` / ``ccache.py`` / ``compile.py`` / ``strip.py`` / ``verify.py`` / ``protocol.py`` / ``progress.py``）
      - Nuitka 编译 facade：环境就绪 + standalone python + winlibs gcc 工具链 + 国内索引回退 + ccache + 并行编译调度 + 编译流程 + 产物剥离 + 验证
-   * - ``pyc/``（``__init__.py`` / ``compile.py`` / ``stamp.py`` / ``source_strip.py``）
+   * - ``pyc/`` （``__init__.py`` / ``compile.py`` / ``stamp.py`` / ``source_strip.py``）
      - 字节码预编译（``compileall`` + stamp 缓存 + .py 源码剥离）
-   * - ``win7/``（``__init__.py`` / ``check.py`` / ``dll.py`` / ``patch.py`` / ``scan.py`` / ``shim_build.py``）
+   * - ``win7/`` （``__init__.py`` / ``check.py`` / ``dll.py`` / ``patch.py`` / ``scan.py`` / ``shim_build.py``）
      - Win7 兼容门禁：PE 导入表静态检查 + 重编译版 python3XX.dll 下载校验 + dist 全量扫描报告 + 导入表原地改名（``patch``）+ shim 就地编译（``shim_build``）
    * - ``sync.py``
      - 源码同步（``copy_source`` + 增量同步 + site-packages 指纹）
@@ -400,7 +400,7 @@ packaging/ 子包
        （TEXT/JSON 格式，``try/finally`` 清理）
    * - ``size_report.py``
      - 构建产物按目录/类型汇总体积与 Top-N 明细
-   * - ``dep_analyzer/``（``common`` / ``graph`` / ``pe`` / ``elf`` / ``macho``）
+   * - ``dep_analyzer/`` （``common`` / ``graph`` / ``pe`` / ``elf`` / ``macho``）
      - 二进制依赖分析（``--analyze-deps``）：按平台解析 PE/ELF/Mach-O 导入表
        构图并剥离无引用文件
 

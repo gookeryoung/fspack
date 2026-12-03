@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,10 @@ from fspack.packaging.installer import (
     build_pkg_release,
 )
 from fspack.packaging.installer.macos import _bundle_identifier
+from tests._projects import make_dist, make_info
 from tests._stubs import CompletedStub
+
+_make_info = partial(make_info, py_version="3.11.10")
 
 
 @pytest.fixture(autouse=True)
@@ -32,34 +36,6 @@ def _fixed_macos_arch(monkeypatch: pytest.MonkeyPatch) -> None:
     ``tests/test_verify.py::test_host_arch_mapping`` 覆盖。
     """
     monkeypatch.setattr("fspack.packaging.installer.dist_prep._target_arch", lambda _suffix: "x86_64")
-
-
-def _make_info(tmp_path: Path, name: str = "app") -> ProjectInfo:
-    return ProjectInfo(
-        name=name,
-        version="1.0",
-        src_dir=tmp_path,
-        entry_module=name,
-        entry_file=tmp_path / f"{name}.py",
-        app_type=AppType.CLI,
-        dependencies=(),
-        py_version="3.11.10",
-    )
-
-
-def _make_dist(tmp_path: Path, name: str = "app") -> Path:
-    """构造最小 dist 目录（含 exe + src/<name>.py + release/ 残留）."""
-    dist = tmp_path / "dist"
-    dist.mkdir()
-    (dist / name).write_bytes(b"#!/bin/sh\nexit 0\n")
-    (dist / name).chmod(0o755)
-    src = dist / "src"
-    src.mkdir()
-    (src / f"{name}.py").write_text("def main():\n    pass\n")
-    release = dist / "release"
-    release.mkdir()
-    (release / "stale.pkg").write_bytes(b"stale")
-    return dist
 
 
 # ---- _bundle_identifier ----
@@ -76,7 +52,7 @@ def test_bundle_identifier_format() -> None:
 
 def test_build_pkg_creates_pkg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """build_pkg 构造 .pkg，校验 pkgbuild 命令与 staging 内容，清理旧 staging."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = tmp_path / "release"
     stale_staging = release / "app-1.0-py3.11.10-macos-x86_64-slim.pkg-staging"
@@ -115,7 +91,7 @@ def test_build_pkg_creates_pkg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 
 def test_build_pkg_pkgbuild_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """pkgbuild 缺失抛 InstallerError."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = tmp_path / "release"
 
@@ -129,7 +105,7 @@ def test_build_pkg_pkgbuild_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 def test_build_pkg_pkgbuild_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """pkgbuild 失败抛 InstallerError."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = tmp_path / "release"
 
@@ -145,7 +121,7 @@ def test_build_pkg_pkgbuild_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 
 def test_build_pkg_with_codesign(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """codesign=True 时 build_pkg 调 codesign 签名 .pkg."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = tmp_path / "release"
 
@@ -175,7 +151,7 @@ def test_build_pkg_with_codesign(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 
 def test_build_dmg_creates_dmg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """build_dmg 构造 .dmg，校验 hdiutil 命令与 staging 内容，清理旧 staging."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = tmp_path / "release"
     stale_staging = release / "app-1.0-py3.11.10-macos-x86_64-slim.dmg-staging"
@@ -214,7 +190,7 @@ def test_build_dmg_creates_dmg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 
 def test_build_dmg_hdiutil_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """hdiutil 缺失抛 InstallerError."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = tmp_path / "release"
 
@@ -228,7 +204,7 @@ def test_build_dmg_hdiutil_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPat
 
 def test_build_dmg_with_codesign(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """codesign=True 时 build_dmg 调 codesign 签名 .dmg."""
-    dist = _make_dist(tmp_path)
+    dist = make_dist(tmp_path)
     info = _make_info(tmp_path)
     release = tmp_path / "release"
 

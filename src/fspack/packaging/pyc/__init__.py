@@ -10,9 +10,9 @@
 
 测试 patch 点（monkeypatch.setattr("fspack.packaging.pyc.<name>", ...)）：
 
-- ``subprocess``（大量 strip 测试替换 subprocess.run）
-- ``_WIN7_COMPAT_DLL_NAME``（L912 test_builder）
-- ``_COMPILEALL_TIMEOUT``（test_nuitka L4136/L4154）
+- ``subprocess`` （大量 strip 测试替换 subprocess.run）
+- ``_WIN7_COMPAT_DLL_NAME`` （L912 test_builder）
+- ``_COMPILEALL_TIMEOUT`` （test_nuitka L4136/L4154）
 """
 
 from __future__ import annotations

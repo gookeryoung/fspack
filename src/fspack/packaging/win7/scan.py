@@ -12,11 +12,11 @@ P1 产物门禁补全的三道防线（配合 win7_dll 的 python3XX.dll 门禁�
   （``dist/release/win7-compat-report.txt``）供人工决策。python3XX.dll
   已由 :func:`fspack.packaging.win7.dll.ensure_win7_dll` 单独硬门禁。
 - :func:`inject_win7_shims`：扫描后自动将内置 shim DLL 注入 ``runtime/``
-  目录。当前支持三类 shim：``api-ms-win-core-path-l1-1-0.dll``（Win8+
-  PathCch*）、``api-ms-win-core-synch-l1-2-0.dll``（Win8+ WaitOnAddress +
+  目录。当前支持三类 shim：``api-ms-win-core-path-l1-1-0.dll`` （Win8+
+  PathCch*）、``api-ms-win-core-synch-l1-2-0.dll`` （Win8+ WaitOnAddress +
   Sleep/SleepEx 转发到 kernel32，源自 cndb 的 stub.c）、``bcryptprimitives.dll``
   （Win10+ ProcessPrng，Rust 1.78+ wheel 硬链接）。
-  注入目标为 ``dist/runtime/``（fspack loader 用 ``SetDllDirectoryW``
+  注入目标为 ``dist/runtime/`` （fspack loader 用 ``SetDllDirectoryW``
   把 DLL 搜索路径指向 runtime/，python3XX.dll 及其传递依赖只从 runtime/
   查找——dist 根目录的 shim 不会生效）。runtime_stage 会在 runtime 准备
   阶段无条件注入全部 3 个 shim，本函数作为 executor 阶段的补充，按扫描
@@ -367,13 +367,13 @@ def inject_win7_shims(dist_dir: Path, *, needed: frozenset[str] | set[str] | Non
 
     覆盖三类已知 Win7 不兼容场景：
 
-    1. **api-ms-win-core-path-l1-1-0.dll**（Win8+ PathCch* 系列）：Python 3.9+
+    1. **api-ms-win-core-path-l1-1-0.dll** （Win8+ PathCch* 系列）：Python 3.9+
        的 embed runtime 与部分依赖静态导入，Win7 上缺失；
-    2. **api-ms-win-core-synch-l1-2-0.dll**（Win8+ WaitOnAddress/WakeByAddress*/
+    2. **api-ms-win-core-synch-l1-2-0.dll** （Win8+ WaitOnAddress/WakeByAddress*/
        Sleep/SleepEx）：Rust wheel（pydantic-core 等）静态导入，Win7 上整个
        API set DLL 不存在；shim 用 CONDITION_VARIABLE polyfill 实现
        WaitOnAddress，并转发 Sleep/SleepEx 到 kernel32（源自 cndb 的 stub.c）；
-    3. **bcryptprimitives.dll**（Win10+ ProcessPrng）：Rust 1.78（2024-05）
+    3. **bcryptprimitives.dll** （Win10+ ProcessPrng）：Rust 1.78（2024-05）
        将 Windows 默认 target 最低 OS 提升到 Win10，之后编译的 Rust 扩展
        wheel（pydantic-core/bcrypt/cryptography/watchfiles 等）硬链接
        ProcessPrng，导致 Win7 加载失败（WinError 127）。
@@ -465,7 +465,7 @@ def render_win7_report(report: Win7ScanReport) -> str:
     if report.shim_files:
         lines.append(f"[提示] {report.shim_files} 个文件依赖 Win8+ 系统库（shim 已自动注入，见上方）")
     if report.ucrt_files:
-        lines.append(f"[提示] {report.ucrt_files} 个文件依赖 api-ms-win-crt-*（Win7 SP1 需 KB2999226 UCRT）")
+        lines.append(f"[提示] {report.ucrt_files} 个文件依赖 api-ms-win-crt-* （Win7 SP1 需 KB2999226 UCRT）")
     if report.skipped:
         lines.append(f"[提示] 跳过非 PE 文件: {', '.join(report.skipped)}")
     if report.ok:

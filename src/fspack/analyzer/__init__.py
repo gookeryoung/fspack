@@ -1,8 +1,8 @@
 """AST 依赖分析：扫描 import，分类标准库/本地/第三方.
 
-facade 子包：re-export :mod:`fspack.analyzer.ast_scan`（AST 解析）、
-:mod:`fspack.analyzer.analysis`（依赖分析编排与并行调度）、
-:mod:`fspack.analyzer.fingerprint`（源码指纹）的公开接口。
+facade 子包：re-export :mod:`fspack.analyzer.ast_scan` （AST 解析）、
+:mod:`fspack.analyzer.analysis` （依赖分析编排与并行调度）、
+:mod:`fspack.analyzer.fingerprint` （源码指纹）的公开接口。
 
 业务实现（``analyze_dependencies`` 编排、串行/并行解析、进程池 worker、
 QML 扫描）位于 :mod:`fspack.analyzer.analysis`；worker 函数
@@ -10,7 +10,7 @@ QML 扫描）位于 :mod:`fspack.analyzer.analysis`；worker 函数
 ``from fspack.analyzer import ...`` 引用路径兼容——进程池 pickle 按定义
 模块 ``fspack.analyzer.analysis`` 定位函数，不受 facade re-export 影响。
 拦截 ``analyze_dependencies`` 内部调用的 monkeypatch 请 patch
-``fspack.analyzer.analysis.<name>``（定义所在模块）。
+``fspack.analyzer.analysis.<name>`` （定义所在模块）。
 """
 
 from __future__ import annotations

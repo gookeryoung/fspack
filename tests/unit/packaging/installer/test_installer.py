@@ -31,25 +31,12 @@ from fspack.packaging.installer import (
 from fspack.packaging.installer.dist_prep import _target_arch
 from fspack.packaging.installer.nsis import dist_needs_ucrt, sign_exe_file, sign_exe_files
 from fspack.ui.progress import BuildTracker
-from tests._projects import write_project
+from tests._projects import make_info, write_project
 from tests._stubs import CompletedStub
 
 
-def _make_info(tmp_path: Path, app_type: AppType = AppType.CLI, name: str = "app") -> ProjectInfo:
-    return ProjectInfo(
-        name=name,
-        version="1.0",
-        src_dir=tmp_path,
-        entry_module=name,
-        entry_file=tmp_path / f"{name}.py",
-        app_type=app_type,
-        dependencies=(),
-        py_version="3.11.9",
-    )
-
-
 def test_generate_nsis_script_cli(tmp_path: Path) -> None:
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
     dist = tmp_path / "dist"
     dist.mkdir()
     release = dist / "release"
@@ -94,7 +81,7 @@ def test_generate_nsis_script_cli(tmp_path: Path) -> None:
 
 
 def test_generate_nsis_script_gui(tmp_path: Path) -> None:
-    info = _make_info(tmp_path, app_type=AppType.GUI, name="guiapp")
+    info = make_info(tmp_path, app_type=AppType.GUI, name="guiapp")
     dist = tmp_path / "dist"
     dist.mkdir()
     nsi = generate_nsis_script(info, dist, dist / "release")
@@ -228,7 +215,7 @@ def test_generate_nsis_script_shortcut_icon_fallback(tmp_path: Path, monkeypatch
 
 def test_generate_nsis_script_registry_block(tmp_path: Path) -> None:
     """所有应用都生成完整的添加/删除程序注册表条目."""
-    info = _make_info(tmp_path, name="myapp")
+    info = make_info(tmp_path, name="myapp")
     dist = tmp_path / "dist"
     dist.mkdir()
     nsi = generate_nsis_script(info, dist, dist / "release")
@@ -250,7 +237,7 @@ def test_generate_nsis_script_registry_block(tmp_path: Path) -> None:
 
 def test_generate_nsis_script_uninstall_old_version(tmp_path: Path) -> None:
     """安装时检测已安装版本；不同版本询问卸载，相同版本静默卸载后干净覆盖."""
-    info = _make_info(tmp_path, name="app")
+    info = make_info(tmp_path, name="app")
     dist = tmp_path / "dist"
     dist.mkdir()
     nsi = generate_nsis_script(info, dist, dist / "release")
@@ -296,7 +283,7 @@ def test_dist_needs_ucrt(tmp_path: Path) -> None:
 
 def test_generate_nsis_script_ucrt_check_block(tmp_path: Path) -> None:
     """产物依赖 UCRT 时 .onInit 含 ucrtbase.dll 检测段（缺失提示 KB 编号）."""
-    info = _make_info(tmp_path, name="app")
+    info = make_info(tmp_path, name="app")
     dist = tmp_path / "dist"
     (dist / "runtime").mkdir(parents=True)
     (dist / "runtime" / "python311.dll").write_bytes(b"MZ...api-ms-win-crt-runtime-l1-1-0.dll...")
@@ -311,7 +298,7 @@ def test_generate_nsis_script_ucrt_check_block(tmp_path: Path) -> None:
 
 def test_generate_nsis_script_no_ucrt_block_when_not_needed(tmp_path: Path) -> None:
     """产物无 UCRT 依赖时不生成检测段（Win10+/自带场景不弹窗）."""
-    info = _make_info(tmp_path, name="app")
+    info = make_info(tmp_path, name="app")
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "app.exe").write_bytes(b"MZ no ucrt")
@@ -543,7 +530,7 @@ def test_resolve_formats_unknown_raises() -> None:
 
 def test_make_zip_creates_archive_with_top_dir(tmp_path: Path) -> None:
     """_make_zip 生成 zip，内含顶层目录 <name>-<version>-<platform>，排除 release/."""
-    info = _make_info(tmp_path, name="myapp")
+    info = make_info(tmp_path, name="myapp")
     dist = tmp_path / "dist"
     dist.mkdir()
     # dist 下放几个文件 + release 子目录（应被排除）
@@ -570,7 +557,7 @@ def test_make_zip_creates_archive_with_top_dir(tmp_path: Path) -> None:
 
 def test_make_zip_excludes_intermediate_markers_and_hidden_dirs(tmp_path: Path) -> None:
     """打包排除构建中间标记（.build_ok/.build_failed 等）与隐藏目录残留."""
-    info = _make_info(tmp_path, name="myapp")
+    info = make_info(tmp_path, name="myapp")
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "myapp.exe").write_bytes(b"exe")
@@ -598,7 +585,7 @@ def test_make_zip_excludes_intermediate_markers_and_hidden_dirs(tmp_path: Path) 
 
 def test_make_zip_linux_platform_suffix(tmp_path: Path) -> None:
     """Linux 目标 zip 文件名含 -linux 后缀."""
-    info = _make_info(tmp_path, name="app")
+    info = make_info(tmp_path, name="app")
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "app").write_bytes(b"")
@@ -610,7 +597,7 @@ def test_make_zip_linux_platform_suffix(tmp_path: Path) -> None:
 
 def test_make_zip_macos_platform_suffix(tmp_path: Path) -> None:
     """macOS 目标 zip 文件名含 -macos 后缀（修复前误用 linux）."""
-    info = _make_info(tmp_path, name="app")
+    info = make_info(tmp_path, name="app")
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "app").write_bytes(b"")
@@ -622,7 +609,7 @@ def test_make_zip_macos_platform_suffix(tmp_path: Path) -> None:
 
 def test_make_zip_overwrites_existing(tmp_path: Path) -> None:
     """重复构建时覆盖已有 zip."""
-    info = _make_info(tmp_path, name="app")
+    info = make_info(tmp_path, name="app")
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "app.exe").write_bytes(b"v1")
@@ -727,7 +714,7 @@ def test_find_7z_not_found(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_make_7z_invokes_system_tool(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """_make_7z 调用系统 7z：超高压缩 + 多线程参数齐备，顶层目录为 <base>."""
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "app.exe").write_bytes(b"")
@@ -763,7 +750,7 @@ def test_make_7z_invokes_system_tool(tmp_path: Path, monkeypatch: pytest.MonkeyP
 
 def test_make_7z_missing_tool_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """系统未安装 7-Zip → InstallerError 含各平台安装建议."""
-    info = _make_info(tmp_path)
+    info = make_info(tmp_path)
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "app.exe").write_bytes(b"")
@@ -1342,7 +1329,7 @@ def test_exe_exists_and_exe_path_helpers(tmp_path: Path) -> None:
     """``_exe_exists``/``_exe_path`` 按 target 返回正确可执行文件名."""
     from fspack.packaging.installer import _exe_exists, _exe_path
 
-    info = _make_info(tmp_path, name="myapp")
+    info = make_info(tmp_path, name="myapp")
     assert _exe_path(info, Platform.WINDOWS) == "myapp.exe"
     assert _exe_path(info, Platform.LINUX) == "myapp"
 
@@ -1594,3 +1581,10 @@ def test_sign_exe_files_single_entry_project(tmp_path: Path, monkeypatch: pytest
 
     assert signed_count == 1
     assert signed_exes[0].name == "app.exe"
+
+
+def test_nsis_target_platform() -> None:
+    """NsisInstaller 目标平台为 Windows."""
+    from fspack.packaging.installer import NsisInstaller
+
+    assert NsisInstaller.target_platform() is Platform.WINDOWS
