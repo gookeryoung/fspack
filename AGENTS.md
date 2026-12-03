@@ -2,7 +2,7 @@
 
 > 唯一执行契约：只写「做什么 / 何时停 / 去哪里看」，不写历史与实现细节。
 > 架构与分层 → [ADR 0001](docs/adr/0001-layering.md)、[ADR 0002](docs/adr/0002-project-layout.md)。
-> 工具适配只靠原生约定：`AGENTS.md` + `.agents/skills/*/SKILL.md`（Pi / Trae / WorkBuddy 均自动发现）。同一规则只在一个文件维护，其它位置只写摘要 + 链接 / H#。
+> 工具适配只靠原生约定：`AGENTS.md` + `.agents/skills/*/SKILL.md`（Pi / Trae / WorkBuddy 均原生发现，不维护 `.trae/` 等工具专属副本）。同一规则只在一个文件维护，其它位置只写摘要 + 链接 / H#。
 
 ## 1. 唯一来源
 

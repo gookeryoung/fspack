@@ -93,7 +93,6 @@ data-dirs = [
     "src/fspack/resources/templates/init",
     "src/fspack/resources/loader"       # C loader 源码资源，构建期读取
 ]
-exclude = [ ".trae" ]
 no_site = true
 pyc_strip = true
 python-versions = [

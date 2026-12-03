@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 移除 `tox.ini`、`tox` / `tox-uv` 开发依赖与 `make tox`：多 Python 版本验证已由 CI 的 3.8–3.14 矩阵覆盖，不再维护第二套环境构建配置
 - 移除 `make pub` 手动上传 PyPI 的路径，发布统一走 tag → `release.yml` OIDC，避免绕过发布校验
 - 删除未纳入文档树且链接已失效的 `docs/analysis/*.md`；`docs/changelog.rst` 不再复制整份历史，改为指向仓库根 `CHANGELOG.md` 与 GitHub Releases
+- 清理 Trae 残留配置：移除 `.gitignore` 的 `/.trae/` 与 `[tool.fspack].exclude` 的 `.trae`；AGENTS 直接作为 Trae 的原生入口，不维护工具专属副本。产品默认跳过列表仍保留 `.trae`，用于忽略用户项目中的 Trae 工作目录
 
 ### Fixed
 - 修复 `.github/ISSUE_TEMPLATE/bug_report.yml` 的 `placeholder` 未加引号导致 YAML 冒号解析失败（`check-yaml` 已可守护）
